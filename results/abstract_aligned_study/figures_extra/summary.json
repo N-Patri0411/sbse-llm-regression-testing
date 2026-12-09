@@ -1,0 +1,116 @@
+{
+ "landscape": {
+  "pair": "v1.2.0__v1.3.0",
+  "suites": 4000,
+  "median_coverage_size_le_20": 0.7381615598885793,
+  "median_recall_size_le_20": 0.0,
+  "regressions": 157,
+  "n": 2256
+ },
+ "persistence": [
+  {
+   "target": "v0.9.2__v0.9.5",
+   "train_regressions": 14,
+   "target_regressions": 20,
+   "both": 0,
+   "corr": 0.47258058443698886,
+   "train_regressors_faster_next": 1.0
+  },
+  {
+   "target": "v0.9.5__v0.9.6",
+   "train_regressions": 20,
+   "target_regressions": 1,
+   "both": 0,
+   "corr": -0.02171796729640934,
+   "train_regressors_faster_next": 1.0
+  },
+  {
+   "target": "v0.9.6__v0.9.7",
+   "train_regressions": 1,
+   "target_regressions": 0,
+   "both": 0,
+   "corr": -0.312769450457714,
+   "train_regressors_faster_next": 1.0
+  },
+  {
+   "target": "v0.9.7__v0.9.7-p1",
+   "train_regressions": 0,
+   "target_regressions": 9,
+   "both": 0,
+   "corr": -0.6406836734888163,
+   "train_regressors_faster_next": null
+  },
+  {
+   "target": "v0.9.7-p1__v1.0.0",
+   "train_regressions": 9,
+   "target_regressions": 0,
+   "both": 0,
+   "corr": -0.2501748538053717,
+   "train_regressors_faster_next": 1.0
+  },
+  {
+   "target": "v1.0.0__v1.1.0",
+   "train_regressions": 0,
+   "target_regressions": 272,
+   "both": 0,
+   "corr": -0.3313504372630168,
+   "train_regressors_faster_next": null
+  },
+  {
+   "target": "v1.1.0__v1.2.0",
+   "train_regressions": 272,
+   "target_regressions": 0,
+   "both": 0,
+   "corr": -0.15382612963343492,
+   "train_regressors_faster_next": 0.9926470588235294
+  },
+  {
+   "target": "v1.2.0__v1.3.0",
+   "train_regressions": 0,
+   "target_regressions": 157,
+   "both": 0,
+   "corr": -0.11129070504199996,
+   "train_regressors_faster_next": null
+  },
+  {
+   "target": "v1.3.0__v1.4.0",
+   "train_regressions": 157,
+   "target_regressions": 13,
+   "both": 0,
+   "corr": -0.48872667029767514,
+   "train_regressors_faster_next": 0.8471337579617835
+  },
+  {
+   "target": "v1.4.0__v1.5.0",
+   "train_regressions": 13,
+   "target_regressions": 0,
+   "both": 0,
+   "corr": -0.3294407389771078,
+   "train_regressors_faster_next": 1.0
+  },
+  {
+   "target": "v1.5.0__v1.6.1",
+   "train_regressions": 0,
+   "target_regressions": 54,
+   "both": 0,
+   "corr": -0.2040744703926766,
+   "train_regressors_faster_next": null
+  },
+  {
+   "target": "v1.6.1__v1.7.0",
+   "train_regressions": 54,
+   "target_regressions": 8,
+   "both": 0,
+   "corr": -0.10085466014880169,
+   "train_regressors_faster_next": 0.6851851851851852
+  },
+  {
+   "target": "v1.7.0__v1.8.0",
+   "train_regressions": 8,
+   "target_regressions": 17,
+   "both": 0,
+   "corr": -0.30360196018359614,
+   "train_regressors_faster_next": 1.0
+  }
+ ]
+}

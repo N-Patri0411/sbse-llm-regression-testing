@@ -1,0 +1,105 @@
+{
+  "data_dir": "../data/VP8",
+  "pool_dir": "../results/abstract_aligned_study/llm_pools",
+  "target_pairs": [
+    "v0.9.2__v0.9.5",
+    "v1.1.0__v1.2.0",
+    "v1.6.1__v1.7.0"
+  ],
+  "search_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130
+  ],
+  "population_size": 40,
+  "mutation_rate": 0.0004,
+  "llm_seed_suite_number": 1,
+  "evaluation_budget": 640,
+  "primary_threshold": 0.05,
+  "thresholds": [
+    0.02,
+    0.1
+  ],
+  "sensitivity_targets": [
+    "v0.9.2__v0.9.5",
+    "v1.1.0__v1.2.0",
+    "v1.6.1__v1.7.0"
+  ],
+  "preference": {
+    "max_cost_fraction": 0.1,
+    "recall_weight": 0.0,
+    "severity_weight": 0.0,
+    "coverage_weight": 0.5,
+    "cost_weight": 0.5
+  },
+  "methods": [
+    "random_search",
+    "coverage_greedy",
+    "nsga2",
+    "matched_random_seed_nsga2",
+    "llm_seed_nsga2",
+    "interactive_llm_nsga2"
+  ],
+  "budget_rationale": "640 evaluations (16 generations of 40): close to the 600 that the earlier 120/600/3000 pilot found practical, and chosen so the half-budget review point (320) falls on a generation boundary; every method then runs the same generation schedule. Population 40, mutation 0.0004 selected by earlier exploratory tuning grid.",
+  "study": "abstract-aligned chronological holdout",
+  "targets": [
+    {
+      "training_pair": "v0.9.1__v0.9.2",
+      "target_pair": "v0.9.2__v0.9.5"
+    },
+    {
+      "training_pair": "v1.0.0__v1.1.0",
+      "target_pair": "v1.1.0__v1.2.0"
+    },
+    {
+      "training_pair": "v1.5.0__v1.6.1",
+      "target_pair": "v1.6.1__v1.7.0"
+    }
+  ],
+  "llm_seed_source": "first accepted suite (suite_number 1) of the cached gpt-5.6-luna response for the training pair (seeds/<A>__<B>.json); the model saw the release-pair name and the encoded features of 128 sampled eligible configurations, no runtimes or labels",
+  "same_suite_evaluation_budget": true,
+  "initial_population_evaluations_counted": true,
+  "primary_methods": {
+    "random_search": "random independent suites",
+    "coverage_greedy": "sampled greedy, 16 candidate additions scanned per step, each objective call charged",
+    "nsga2": "standard random initialization and NSGA-II",
+    "matched_random_seed_nsga2": "same seeded engine; slot 1 holds a random suite of the same size as the LLM suite, drawn from the same 128-candidate pool",
+    "llm_seed_nsga2": "one LLM-proposed suite in slot 1 plus 39 random initial members",
+    "interactive_llm_nsga2": "same LLM initialization; reveal training Pareto front at half budget; continue under fixed preference"
+  },
+  "preference_policy": "hard cap at 10% of training full-suite measured cost; within the cap, equal weight to feature-pair coverage and cost reduction; fitness objectives remain unchanged",
+  "suite_choice_rules": {
+    "selected": "preference rule above (coverage + cost saving under the cap); ignores detection",
+    "selected_detection": "best training detection score under the same cap; falls back to the preference rule when training has no regressions"
+  },
+  "exclusion_rule": "rtQuality=1 and twoPass=1 rows removed from every revision (conservative; the dataset README documents the defect from v1.4.0 on), so every transition has the same 2,256 configurations",
+  "statistics_unit": "paired stochastic run seed within a target transition; LLM response pool is fixed per transition and inference is conditional on that cached pool",
+  "heldout_protocol": "search and choose a suite using only previous transition measurements; score on next transition after search completion"
+}

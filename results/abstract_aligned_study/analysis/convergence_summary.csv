@@ -1,271 +1,97 @@
-method,objective,evaluations,median_transition_value
-coverage_greedy,Detection convergence,40,0.0
-coverage_greedy,Detection convergence,80,0.0
-coverage_greedy,Detection convergence,120,0.0
-coverage_greedy,Detection convergence,160,0.0
-coverage_greedy,Detection convergence,200,0.0075483985110902825
-coverage_greedy,Detection convergence,240,0.007626226370465696
-coverage_greedy,Detection convergence,280,0.007707862955307904
-coverage_greedy,Detection convergence,320,0.013305815964068967
-coverage_greedy,Detection convergence,360,0.013376644053100687
-coverage_greedy,Detection convergence,400,0.013450467221418152
-coverage_greedy,Detection convergence,440,0.013504500104248418
-coverage_greedy,Detection convergence,480,0.013569847312632607
-coverage_greedy,Detection convergence,520,0.014259104836571177
-coverage_greedy,Detection convergence,560,0.014399909394027861
-coverage_greedy,Detection convergence,600,0.019273729003494635
-coverage_greedy,Coverage convergence,40,0.6949860724233983
-coverage_greedy,Coverage convergence,80,0.8430826369545033
-coverage_greedy,Coverage convergence,120,0.9285051067780873
-coverage_greedy,Coverage convergence,160,0.9558960074280409
-coverage_greedy,Coverage convergence,200,0.9772516248839369
-coverage_greedy,Coverage convergence,240,0.9865366759517178
-coverage_greedy,Coverage convergence,280,0.9935004642525533
-coverage_greedy,Coverage convergence,320,0.9972144846796658
-coverage_greedy,Coverage convergence,360,0.9986072423398329
-coverage_greedy,Coverage convergence,400,0.9990714948932219
-coverage_greedy,Coverage convergence,440,1.0
-coverage_greedy,Coverage convergence,480,1.0
-coverage_greedy,Coverage convergence,520,1.0
-coverage_greedy,Coverage convergence,560,1.0
-coverage_greedy,Coverage convergence,600,1.0
-coverage_greedy,Cost convergence,40,9.161664867661783e-05
-coverage_greedy,Cost convergence,80,9.161664867661783e-05
-coverage_greedy,Cost convergence,120,9.161664867661783e-05
-coverage_greedy,Cost convergence,160,9.161664867661783e-05
-coverage_greedy,Cost convergence,200,9.161664867661783e-05
-coverage_greedy,Cost convergence,240,9.161664867661783e-05
-coverage_greedy,Cost convergence,280,9.161664867661783e-05
-coverage_greedy,Cost convergence,320,9.161664867661783e-05
-coverage_greedy,Cost convergence,360,9.161664867661783e-05
-coverage_greedy,Cost convergence,400,9.161664867661783e-05
-coverage_greedy,Cost convergence,440,9.161664867661783e-05
-coverage_greedy,Cost convergence,480,9.161664867661783e-05
-coverage_greedy,Cost convergence,520,9.161664867661783e-05
-coverage_greedy,Cost convergence,560,9.161664867661783e-05
-coverage_greedy,Cost convergence,600,9.161664867661783e-05
-interactive_llm_nsga2,Detection convergence,40,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,80,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,120,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,160,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,200,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,240,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,280,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,320,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,360,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,400,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,440,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,480,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,520,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,560,0.9166484051586187
-interactive_llm_nsga2,Detection convergence,600,0.9166484051586187
-interactive_llm_nsga2,Coverage convergence,40,1.0
-interactive_llm_nsga2,Coverage convergence,80,1.0
-interactive_llm_nsga2,Coverage convergence,120,1.0
-interactive_llm_nsga2,Coverage convergence,160,1.0
-interactive_llm_nsga2,Coverage convergence,200,1.0
-interactive_llm_nsga2,Coverage convergence,240,1.0
-interactive_llm_nsga2,Coverage convergence,280,1.0
-interactive_llm_nsga2,Coverage convergence,320,1.0
-interactive_llm_nsga2,Coverage convergence,360,1.0
-interactive_llm_nsga2,Coverage convergence,400,1.0
-interactive_llm_nsga2,Coverage convergence,440,1.0
-interactive_llm_nsga2,Coverage convergence,480,1.0
-interactive_llm_nsga2,Coverage convergence,520,1.0
-interactive_llm_nsga2,Coverage convergence,560,1.0
-interactive_llm_nsga2,Coverage convergence,600,1.0
-interactive_llm_nsga2,Cost convergence,40,0.0002774807739105052
-interactive_llm_nsga2,Cost convergence,80,0.0002594614780342975
-interactive_llm_nsga2,Cost convergence,120,0.0002476302087718611
-interactive_llm_nsga2,Cost convergence,160,0.0002348416327016856
-interactive_llm_nsga2,Cost convergence,200,0.00021831811959087722
-interactive_llm_nsga2,Cost convergence,240,0.00020042321848774773
-interactive_llm_nsga2,Cost convergence,280,0.00019365759568139778
-interactive_llm_nsga2,Cost convergence,320,0.00014045725097991456
-interactive_llm_nsga2,Cost convergence,360,0.00013263164535485156
-interactive_llm_nsga2,Cost convergence,400,0.00013263164535485156
-interactive_llm_nsga2,Cost convergence,440,0.00013263164535485156
-interactive_llm_nsga2,Cost convergence,480,0.00013263164535485156
-interactive_llm_nsga2,Cost convergence,520,0.00013263164535485156
-interactive_llm_nsga2,Cost convergence,560,0.00013263164535485156
-interactive_llm_nsga2,Cost convergence,600,0.00013263164535485156
-llm_seed_nsga2,Detection convergence,40,0.9166484051586187
-llm_seed_nsga2,Detection convergence,80,0.9166484051586187
-llm_seed_nsga2,Detection convergence,120,0.9166484051586187
-llm_seed_nsga2,Detection convergence,160,0.9166484051586187
-llm_seed_nsga2,Detection convergence,200,0.9166484051586187
-llm_seed_nsga2,Detection convergence,240,0.9166484051586187
-llm_seed_nsga2,Detection convergence,280,0.9166484051586187
-llm_seed_nsga2,Detection convergence,320,0.9166484051586187
-llm_seed_nsga2,Detection convergence,360,0.9251366216231186
-llm_seed_nsga2,Detection convergence,400,0.9251366216231186
-llm_seed_nsga2,Detection convergence,440,0.9251366216231186
-llm_seed_nsga2,Detection convergence,480,0.9251366216231186
-llm_seed_nsga2,Detection convergence,520,0.9251366216231186
-llm_seed_nsga2,Detection convergence,560,0.927464558404216
-llm_seed_nsga2,Detection convergence,600,0.927464558404216
-llm_seed_nsga2,Coverage convergence,40,1.0
-llm_seed_nsga2,Coverage convergence,80,1.0
-llm_seed_nsga2,Coverage convergence,120,1.0
-llm_seed_nsga2,Coverage convergence,160,1.0
-llm_seed_nsga2,Coverage convergence,200,1.0
-llm_seed_nsga2,Coverage convergence,240,1.0
-llm_seed_nsga2,Coverage convergence,280,1.0
-llm_seed_nsga2,Coverage convergence,320,1.0
-llm_seed_nsga2,Coverage convergence,360,1.0
-llm_seed_nsga2,Coverage convergence,400,1.0
-llm_seed_nsga2,Coverage convergence,440,1.0
-llm_seed_nsga2,Coverage convergence,480,1.0
-llm_seed_nsga2,Coverage convergence,520,1.0
-llm_seed_nsga2,Coverage convergence,560,1.0
-llm_seed_nsga2,Coverage convergence,600,1.0
-llm_seed_nsga2,Cost convergence,40,0.0002774807739105052
-llm_seed_nsga2,Cost convergence,80,0.0002594614780342975
-llm_seed_nsga2,Cost convergence,120,0.0002476302087718611
-llm_seed_nsga2,Cost convergence,160,0.0002348416327016856
-llm_seed_nsga2,Cost convergence,200,0.00021831811959087722
-llm_seed_nsga2,Cost convergence,240,0.00020042321848774773
-llm_seed_nsga2,Cost convergence,280,0.00019365759568139778
-llm_seed_nsga2,Cost convergence,320,0.00016412627993712264
-llm_seed_nsga2,Cost convergence,360,0.00014045725097991456
-llm_seed_nsga2,Cost convergence,400,0.00013706282772636957
-llm_seed_nsga2,Cost convergence,440,0.00013706282772636957
-llm_seed_nsga2,Cost convergence,480,0.00012912458261992555
-llm_seed_nsga2,Cost convergence,520,0.00012912458261992555
-llm_seed_nsga2,Cost convergence,560,0.00011922596083062814
-llm_seed_nsga2,Cost convergence,600,0.00011922596083062814
-matched_random_seed_nsga2,Detection convergence,40,0.9166484051586187
-matched_random_seed_nsga2,Detection convergence,80,0.9166484051586187
-matched_random_seed_nsga2,Detection convergence,120,0.9166484051586187
-matched_random_seed_nsga2,Detection convergence,160,0.9166484051586187
-matched_random_seed_nsga2,Detection convergence,200,0.9166484051586187
-matched_random_seed_nsga2,Detection convergence,240,0.9166484051586187
-matched_random_seed_nsga2,Detection convergence,280,0.9166484051586187
-matched_random_seed_nsga2,Detection convergence,320,0.9166484051586187
-matched_random_seed_nsga2,Detection convergence,360,0.9266221372523649
-matched_random_seed_nsga2,Detection convergence,400,0.926886039366972
-matched_random_seed_nsga2,Detection convergence,440,0.926886039366972
-matched_random_seed_nsga2,Detection convergence,480,0.926886039366972
-matched_random_seed_nsga2,Detection convergence,520,0.926886039366972
-matched_random_seed_nsga2,Detection convergence,560,0.9285621994100136
-matched_random_seed_nsga2,Detection convergence,600,0.9285621994100136
-matched_random_seed_nsga2,Coverage convergence,40,1.0
-matched_random_seed_nsga2,Coverage convergence,80,1.0
-matched_random_seed_nsga2,Coverage convergence,120,1.0
-matched_random_seed_nsga2,Coverage convergence,160,1.0
-matched_random_seed_nsga2,Coverage convergence,200,1.0
-matched_random_seed_nsga2,Coverage convergence,240,1.0
-matched_random_seed_nsga2,Coverage convergence,280,1.0
-matched_random_seed_nsga2,Coverage convergence,320,1.0
-matched_random_seed_nsga2,Coverage convergence,360,1.0
-matched_random_seed_nsga2,Coverage convergence,400,1.0
-matched_random_seed_nsga2,Coverage convergence,440,1.0
-matched_random_seed_nsga2,Coverage convergence,480,1.0
-matched_random_seed_nsga2,Coverage convergence,520,1.0
-matched_random_seed_nsga2,Coverage convergence,560,1.0
-matched_random_seed_nsga2,Coverage convergence,600,1.0
-matched_random_seed_nsga2,Cost convergence,40,0.0002774807739105052
-matched_random_seed_nsga2,Cost convergence,80,0.0002594614780342975
-matched_random_seed_nsga2,Cost convergence,120,0.00024322113312455924
-matched_random_seed_nsga2,Cost convergence,160,0.0002341151709862563
-matched_random_seed_nsga2,Cost convergence,200,0.0002037275580882766
-matched_random_seed_nsga2,Cost convergence,240,0.00018632079092413417
-matched_random_seed_nsga2,Cost convergence,280,0.0001588179488016405
-matched_random_seed_nsga2,Cost convergence,320,0.0001373674862590171
-matched_random_seed_nsga2,Cost convergence,360,0.00013213156080450872
-matched_random_seed_nsga2,Cost convergence,400,0.00011753308428801755
-matched_random_seed_nsga2,Cost convergence,440,0.00011499807144876756
-matched_random_seed_nsga2,Cost convergence,480,0.00010814672895594977
-matched_random_seed_nsga2,Cost convergence,520,0.00010406100947007142
-matched_random_seed_nsga2,Cost convergence,560,0.00010365847623443274
-matched_random_seed_nsga2,Cost convergence,600,0.00010365847623443274
-nsga2,Detection convergence,40,0.9166484051586187
-nsga2,Detection convergence,80,0.9166484051586187
-nsga2,Detection convergence,120,0.9188819028207726
-nsga2,Detection convergence,160,0.9188819028207726
-nsga2,Detection convergence,200,0.9188819028207726
-nsga2,Detection convergence,240,0.9188819028207726
-nsga2,Detection convergence,280,0.9188819028207726
-nsga2,Detection convergence,320,0.9188819028207726
-nsga2,Detection convergence,360,0.9188819028207726
-nsga2,Detection convergence,400,0.9188819028207726
-nsga2,Detection convergence,440,0.9188819028207726
-nsga2,Detection convergence,480,0.9188819028207726
-nsga2,Detection convergence,520,0.9188819028207726
-nsga2,Detection convergence,560,0.9188819028207726
-nsga2,Detection convergence,600,0.9188819028207726
-nsga2,Coverage convergence,40,1.0
-nsga2,Coverage convergence,80,1.0
-nsga2,Coverage convergence,120,1.0
-nsga2,Coverage convergence,160,1.0
-nsga2,Coverage convergence,200,1.0
-nsga2,Coverage convergence,240,1.0
-nsga2,Coverage convergence,280,1.0
-nsga2,Coverage convergence,320,1.0
-nsga2,Coverage convergence,360,1.0
-nsga2,Coverage convergence,400,1.0
-nsga2,Coverage convergence,440,1.0
-nsga2,Coverage convergence,480,1.0
-nsga2,Coverage convergence,520,1.0
-nsga2,Coverage convergence,560,1.0
-nsga2,Coverage convergence,600,1.0
-nsga2,Cost convergence,40,0.0002774807739105052
-nsga2,Cost convergence,80,0.0002687786937099341
-nsga2,Cost convergence,120,0.00023712495503686222
-nsga2,Cost convergence,160,0.00022832684252300112
-nsga2,Cost convergence,200,0.00022692123547954636
-nsga2,Cost convergence,240,0.00017680691820149165
-nsga2,Cost convergence,280,0.00014045725097991456
-nsga2,Cost convergence,320,0.00013310724491595903
-nsga2,Cost convergence,360,0.00013170053650394148
-nsga2,Cost convergence,400,0.00013170053650394148
-nsga2,Cost convergence,440,0.00013072348513255507
-nsga2,Cost convergence,480,0.00013072348513255507
-nsga2,Cost convergence,520,0.00011828669866228455
-nsga2,Cost convergence,560,0.00011755942274721296
-nsga2,Cost convergence,600,0.00011469224658418949
-random_search,Detection convergence,40,0.9166484051586187
-random_search,Detection convergence,80,0.9454086421444569
-random_search,Detection convergence,120,0.9627419798442131
-random_search,Detection convergence,160,0.9781876957057491
-random_search,Detection convergence,200,0.9797817479476352
-random_search,Detection convergence,240,0.9870658530975076
-random_search,Detection convergence,280,1.0
-random_search,Detection convergence,320,1.0
-random_search,Detection convergence,360,1.0
-random_search,Detection convergence,400,1.0
-random_search,Detection convergence,440,1.0
-random_search,Detection convergence,480,1.0
-random_search,Detection convergence,520,1.0
-random_search,Detection convergence,560,1.0
-random_search,Detection convergence,600,1.0
-random_search,Coverage convergence,40,1.0
-random_search,Coverage convergence,80,1.0
-random_search,Coverage convergence,120,1.0
-random_search,Coverage convergence,160,1.0
-random_search,Coverage convergence,200,1.0
-random_search,Coverage convergence,240,1.0
-random_search,Coverage convergence,280,1.0
-random_search,Coverage convergence,320,1.0
-random_search,Coverage convergence,360,1.0
-random_search,Coverage convergence,400,1.0
-random_search,Coverage convergence,440,1.0
-random_search,Coverage convergence,480,1.0
-random_search,Coverage convergence,520,1.0
-random_search,Coverage convergence,560,1.0
-random_search,Coverage convergence,600,1.0
-random_search,Cost convergence,40,0.0002774807739105052
-random_search,Cost convergence,80,0.00013165490530060893
-random_search,Cost convergence,120,9.681054763645687e-05
-random_search,Cost convergence,160,9.389523422811188e-05
-random_search,Cost convergence,200,9.294422070374301e-05
-random_search,Cost convergence,240,9.115317878075074e-05
-random_search,Cost convergence,280,9.075447338403288e-05
-random_search,Cost convergence,320,9.064042990864345e-05
-random_search,Cost convergence,360,9.014335875643298e-05
-random_search,Cost convergence,400,8.988142512841403e-05
-random_search,Cost convergence,440,8.988142512841403e-05
-random_search,Cost convergence,480,8.922827532915464e-05
-random_search,Cost convergence,520,8.922827532915464e-05
-random_search,Cost convergence,560,8.921789912698963e-05
-random_search,Cost convergence,600,8.919538605566949e-05
+method,evaluations,median_transition_curve_hv
+coverage_greedy,40,0.007141251823332341
+coverage_greedy,80,0.008761510999945092
+coverage_greedy,120,0.013430970645376055
+coverage_greedy,160,0.01686182807220546
+coverage_greedy,200,0.030147902615526793
+coverage_greedy,240,0.03071468223573668
+coverage_greedy,280,0.031304469735422634
+coverage_greedy,320,0.060272753366116844
+coverage_greedy,360,0.06099121952193145
+coverage_greedy,400,0.061046445853194325
+coverage_greedy,440,0.06119721258657139
+coverage_greedy,480,0.061629952126338546
+coverage_greedy,520,0.061703153754742224
+coverage_greedy,560,0.06188220611460432
+coverage_greedy,600,0.06194991208562971
+coverage_greedy,640,0.06197443815452227
+interactive_llm_nsga2,40,0.5087422682192437
+interactive_llm_nsga2,80,0.6000165177441829
+interactive_llm_nsga2,120,0.6428704264451361
+interactive_llm_nsga2,160,0.6802392209699105
+interactive_llm_nsga2,200,0.7118047454225589
+interactive_llm_nsga2,240,0.744790101562843
+interactive_llm_nsga2,280,0.7730533350776254
+interactive_llm_nsga2,320,0.7955584186000544
+interactive_llm_nsga2,360,0.8016094951994468
+interactive_llm_nsga2,400,0.8026840525699707
+interactive_llm_nsga2,440,0.8033888503211448
+interactive_llm_nsga2,480,0.8036906669485812
+interactive_llm_nsga2,520,0.8042053323203342
+interactive_llm_nsga2,560,0.8045652483141509
+interactive_llm_nsga2,600,0.80489235275102
+interactive_llm_nsga2,640,0.8050443491197399
+llm_seed_nsga2,40,0.5087422682192437
+llm_seed_nsga2,80,0.6000165177441829
+llm_seed_nsga2,120,0.6428704264451361
+llm_seed_nsga2,160,0.6802392209699105
+llm_seed_nsga2,200,0.7118047454225589
+llm_seed_nsga2,240,0.744790101562843
+llm_seed_nsga2,280,0.7730533350776254
+llm_seed_nsga2,320,0.7955584186000544
+llm_seed_nsga2,360,0.8173087175730803
+llm_seed_nsga2,400,0.8337902341883706
+llm_seed_nsga2,440,0.8439653911659043
+llm_seed_nsga2,480,0.8509788303509573
+llm_seed_nsga2,520,0.8702937187894344
+llm_seed_nsga2,560,0.8825153587082647
+llm_seed_nsga2,600,0.8931561368799613
+llm_seed_nsga2,640,0.9024928941701569
+matched_random_seed_nsga2,40,0.5087412389998991
+matched_random_seed_nsga2,80,0.6010392767622813
+matched_random_seed_nsga2,120,0.6435530085774077
+matched_random_seed_nsga2,160,0.6732481524381995
+matched_random_seed_nsga2,200,0.7100762141231539
+matched_random_seed_nsga2,240,0.7376870103440357
+matched_random_seed_nsga2,280,0.7682799336343707
+matched_random_seed_nsga2,320,0.7875760254847115
+matched_random_seed_nsga2,360,0.8093702309540272
+matched_random_seed_nsga2,400,0.8247158137038301
+matched_random_seed_nsga2,440,0.8390842592163624
+matched_random_seed_nsga2,480,0.8544501420822955
+matched_random_seed_nsga2,520,0.8725772092530928
+matched_random_seed_nsga2,560,0.8895099619439049
+matched_random_seed_nsga2,600,0.89751092965602
+matched_random_seed_nsga2,640,0.9023302521786447
+nsga2,40,0.5110071516641268
+nsga2,80,0.5874763319455862
+nsga2,120,0.6469461768144715
+nsga2,160,0.6768518291272343
+nsga2,200,0.7007152039409523
+nsga2,240,0.7269829232917668
+nsga2,280,0.7510364596739416
+nsga2,320,0.7729255523768355
+nsga2,360,0.8014430403724195
+nsga2,400,0.8114320810054241
+nsga2,440,0.8330103455089937
+nsga2,480,0.8463215366092184
+nsga2,520,0.854966845704579
+nsga2,560,0.8637631601188883
+nsga2,600,0.8705925347111936
+nsga2,640,0.8827839764967637
+random_search,40,0.5110071516641268
+random_search,80,0.5751965829747483
+random_search,120,0.6050774076421431
+random_search,160,0.6154059367438067
+random_search,200,0.6257186065351306
+random_search,240,0.6400657641006523
+random_search,280,0.6569372927510194
+random_search,320,0.6595107938479232
+random_search,360,0.6703497223260214
+random_search,400,0.6780328293886966
+random_search,440,0.6799238202384144
+random_search,480,0.6806235072879935
+random_search,520,0.6831652437737252
+random_search,560,0.6857822701315703
+random_search,600,0.6930323943064992
+random_search,640,0.6962479102993421

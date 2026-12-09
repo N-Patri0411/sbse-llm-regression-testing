@@ -1,0 +1,320 @@
+{
+  "transitions": [
+    {
+      "label": "v0.9.2 to v0.9.5",
+      "nsga2": "0.0",
+      "llm8": "0.0",
+      "matched": "0.0",
+      "interactive": "0.0"
+    },
+    {
+      "label": "v0.9.5 to v0.9.6",
+      "nsga2": "0.0",
+      "llm8": "0.0",
+      "matched": "0.0",
+      "interactive": "0.0"
+    },
+    {
+      "label": "v0.9.6 to v0.9.7",
+      "nsga2": "",
+      "llm8": "",
+      "matched": "",
+      "interactive": ""
+    },
+    {
+      "label": "v0.9.7-p1 to v1.0.0",
+      "nsga2": "",
+      "llm8": "",
+      "matched": "",
+      "interactive": ""
+    },
+    {
+      "label": "v0.9.7 to v0.9.7-p1",
+      "nsga2": "0.0",
+      "llm8": "0.0",
+      "matched": "0.0",
+      "interactive": "0.0"
+    },
+    {
+      "label": "v1.0.0 to v1.1.0",
+      "nsga2": "0.0",
+      "llm8": "0.0",
+      "matched": "0.0",
+      "interactive": "0.0"
+    },
+    {
+      "label": "v1.1.0 to v1.2.0",
+      "nsga2": "",
+      "llm8": "",
+      "matched": "",
+      "interactive": ""
+    },
+    {
+      "label": "v1.2.0 to v1.3.0",
+      "nsga2": "0.006369426751592357",
+      "llm8": "0.006369426751592357",
+      "matched": "0.006369426751592357",
+      "interactive": "0.012738853503184714"
+    },
+    {
+      "label": "v1.3.0 to v1.4.0",
+      "nsga2": "0.15384615384615385",
+      "llm8": "0.15384615384615385",
+      "matched": "0.15384615384615385",
+      "interactive": "0.15384615384615385"
+    },
+    {
+      "label": "v1.4.0 to v1.5.0",
+      "nsga2": "",
+      "llm8": "",
+      "matched": "",
+      "interactive": ""
+    },
+    {
+      "label": "v1.5.0 to v1.6.1",
+      "nsga2": "0.018518518518518517",
+      "llm8": "0.037037037037037035",
+      "matched": "0.018518518518518517",
+      "interactive": "0.037037037037037035"
+    },
+    {
+      "label": "v1.6.1 to v1.7.0",
+      "nsga2": "0.0",
+      "llm8": "0.125",
+      "matched": "0.0",
+      "interactive": "0.125"
+    },
+    {
+      "label": "v1.7.0 to v1.8.0",
+      "nsga2": "0.0",
+      "llm8": "0.0",
+      "matched": "0.0",
+      "interactive": "0.058823529411764705"
+    }
+  ],
+  "frontQuality": [
+    {
+      "method": "nsga2",
+      "label": "NSGA-II",
+      "median_of_transition_medians": 0.8776710242236252
+    },
+    {
+      "method": "llm8_nsga2",
+      "label": "LLM8 + NSGA-II",
+      "median_of_transition_medians": 1.0264474869751727
+    },
+    {
+      "method": "matched_random8_nsga2",
+      "label": "Size-matched random8 + NSGA-II",
+      "median_of_transition_medians": 0.8239320609788066
+    },
+    {
+      "method": "interactive_llm8_nsga2",
+      "label": "Preference-guided LLM8 + NSGA-II",
+      "median_of_transition_medians": 1.0262099004290763
+    },
+    {
+      "method": "random_search",
+      "label": "Random search",
+      "median_of_transition_medians": 0.6891044943446794
+    },
+    {
+      "method": "coverage_greedy",
+      "label": "Coverage-greedy",
+      "median_of_transition_medians": 0.06198837339310262
+    }
+  ],
+  "frontStats": [
+    {
+      "comparison": "nsga2 vs random_search",
+      "label": "NSGA-II vs random search",
+      "within_sig": 9,
+      "global_sig": 9,
+      "n_transitions": 9,
+      "median_a12": 0.9511111111111111
+    },
+    {
+      "comparison": "nsga2 vs coverage_greedy",
+      "label": "NSGA-II vs coverage-greedy",
+      "within_sig": 9,
+      "global_sig": 9,
+      "n_transitions": 9,
+      "median_a12": 1.0
+    },
+    {
+      "comparison": "llm8_nsga2 vs nsga2",
+      "label": "LLM8 + NSGA-II vs NSGA-II",
+      "within_sig": 9,
+      "global_sig": 9,
+      "n_transitions": 9,
+      "median_a12": 1.0
+    },
+    {
+      "comparison": "llm8_nsga2 vs matched_random8_nsga2",
+      "label": "LLM8 + NSGA-II vs size-matched random8",
+      "within_sig": 9,
+      "global_sig": 9,
+      "n_transitions": 9,
+      "median_a12": 1.0
+    },
+    {
+      "comparison": "interactive_llm8_nsga2 vs llm8_nsga2",
+      "label": "Preference-guided vs LLM8 + NSGA-II",
+      "within_sig": 9,
+      "global_sig": 9,
+      "n_transitions": 9,
+      "median_a12": 0.22333333333333333
+    }
+  ],
+  "heldoutRecallStats": [
+    {
+      "comparison": "llm8_nsga2 vs nsga2",
+      "label": "LLM8 + NSGA-II vs NSGA-II",
+      "within_sig": 4,
+      "global_sig": 0,
+      "eligible": 9
+    },
+    {
+      "comparison": "llm8_nsga2 vs matched_random8_nsga2",
+      "label": "LLM8 + NSGA-II vs matched random8",
+      "within_sig": 3,
+      "global_sig": 1,
+      "eligible": 9
+    },
+    {
+      "comparison": "interactive_llm8_nsga2 vs llm8_nsga2",
+      "label": "Preference-guided vs LLM8 + NSGA-II",
+      "within_sig": 0,
+      "global_sig": 0,
+      "eligible": 9
+    }
+  ],
+  "preferenceSuiteChanges": 349,
+  "nRawRuns": 2340,
+  "nTransitions": 13,
+  "runsPerCell": 30,
+  "convergence": {
+    "Random search": [
+      0.47878089817945213,
+      0.517964692518773,
+      0.5370336745359463,
+      0.5509591870532801,
+      0.5563504617461037,
+      0.5617011294708015,
+      0.5699234584998437,
+      0.572105086008532,
+      0.5779172111208406,
+      0.5796034070912768,
+      0.5814556927162587,
+      0.5833265987037416,
+      0.5886523415230045,
+      0.5901932908842427,
+      0.5933489260035276,
+      0.5958221293727769
+    ],
+    "Coverage-greedy": [
+      0.013452368375471724,
+      0.023696172127136705,
+      0.026692885187764748,
+      0.028386727743292116,
+      0.02948955378717621,
+      0.03111501194169224,
+      0.03191976039509413,
+      0.032012883307510495,
+      0.03332464498819064,
+      0.03466022175778954,
+      0.03475287422326658,
+      0.04660248574760545,
+      0.046827806919347195,
+      0.047499318408288166,
+      0.05196707555426977,
+      0.053819028701545084
+    ],
+    "NSGA-II": [
+      0.4680971849440528,
+      0.5070826996761258,
+      0.5520053437280967,
+      0.5742964710447488,
+      0.5947659942933798,
+      0.6111587368774682,
+      0.6299023716013509,
+      0.6431471290724389,
+      0.6553721868014107,
+      0.6660301732447552,
+      0.6762630371139967,
+      0.6823897012157691,
+      0.6945469349305069,
+      0.7012193144490204,
+      0.7095668792328913,
+      0.7219258179419272
+    ],
+    "LLM8 + NSGA-II": [
+      0.6835336297258205,
+      0.7052865088794209,
+      0.724038736001462,
+      0.7458740127813824,
+      0.756237234410984,
+      0.7753363289634745,
+      0.7907703600642765,
+      0.7998080302719262,
+      0.8097950519018392,
+      0.8214485949730792,
+      0.8391282556193307,
+      0.8465295607691719,
+      0.8513917636239159,
+      0.8535407765785945,
+      0.8574239849276803,
+      0.8653212752028893
+    ],
+    "Matched random8 + NSGA-II": [
+      0.4545142348367969,
+      0.5038387312978619,
+      0.5365612612388112,
+      0.5687584741586634,
+      0.586556433078343,
+      0.6002711438754715,
+      0.6212338023337742,
+      0.6377241434691362,
+      0.6476762813318779,
+      0.6585817715647166,
+      0.6677768906497776,
+      0.6773654528148714,
+      0.6890107562735701,
+      0.6937204181780695,
+      0.6991763287081776,
+      0.709694846062149
+    ],
+    "Preference-guided LLM8": [
+      0.6835336297258205,
+      0.7052865088794209,
+      0.724038736001462,
+      0.7458740127813824,
+      0.756237234410984,
+      0.7753363289634745,
+      0.7907703600642765,
+      0.7998080302719262,
+      0.8002019225330934,
+      0.8002611353381515,
+      0.8002760131479241,
+      0.8002974498900917,
+      0.8003062587348679,
+      0.8003122672182861,
+      0.8003173172121497,
+      0.8003215743053449
+    ]
+  },
+  "budget": 640,
+  "reviewAt": 320,
+  "llmSuiteIds": [
+    1,
+    6,
+    11,
+    16,
+    21,
+    26,
+    31,
+    36
+  ],
+  "llmSuiteMinSize": 8,
+  "llmSuiteMaxSize": 126
+}

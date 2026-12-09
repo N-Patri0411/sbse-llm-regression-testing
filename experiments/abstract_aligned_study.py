@@ -54,7 +54,17 @@ def load_llm_seed(pool_path,training,target,number):
     if not indices: raise ValueError(f'LLM suite {number} empty after eligibility join: {pool_path}')
     bits=[0]*training.n
     for i in indices: bits[i]=1
+    rec['_candidate_indices']=sorted(allowed[x] for x in rec.get('candidate_ids',[]) if x in allowed)
     return bits,rec,match
+
+def matched_random_suite(n,candidates,size,target_pair,seed):
+    """Size-matched control: |LLM seed| configurations drawn uniformly from the same
+    candidate pool the model was shown, independently for each target and run seed."""
+    rng=random.Random(f'matched|{pair_id(target_pair)}|{seed}')
+    pool=candidates if len(candidates)>=size else list(range(n))
+    bits=[0]*n
+    for i in rng.sample(pool,size): bits[i]=1
+    return bits
 
 def preference_profile(instance,profile):
     cap=float(instance.new_runtime.sum())*float(profile['max_cost_fraction'])
@@ -74,6 +84,16 @@ def choose_point(front,preference):
     feasible=[x for x in feasible if x[0] is not None]
     if feasible:return max(feasible,key=lambda x:(x[0],-x[1]['cost']))[1]
     return min(front,key=lambda p:p['cost'])
+
+def choose_detection_point(front,preference):
+    """Detection-aware choice: within the same training cost cap, take the suite with the
+    best training detection score (then coverage, then lower cost). Falls back to the
+    coverage/cost rule when the training transition has no regressions."""
+    cap=float(preference['max_cost'])
+    feasible=[p for p in front if float(p['cost'])<=cap and p.get('detection_score') is not None
+              and math.isfinite(float(p['detection_score']))]
+    if not feasible: return choose_point(front,preference)
+    return max(feasible,key=lambda p:(float(p['detection_score']),float(p['coverage']),-float(p['cost'])))
 
 def score_holdout(suite_indices,target_fitness,target):
     bits=np.zeros(target.n,dtype=np.uint8); bits[list(suite_indices)]=1
@@ -101,6 +121,7 @@ def run_one(method,seed,training,target,training_fitness,target_fitness,llm_seed
         point['heldout']=score_holdout(point['suite'],target_fitness,target)
         point['suite_ids']=[training.configuration_ids[i] for i in point['suite']]
     selected=choose_point(result['front'],preference)
+    selected_det=choose_detection_point(result['front'],preference)
     result['method']=method; result['seed']=int(seed); result['training_pair']=pair_id(training.pair)
     result['instance']=pair_id(target.pair); result['budget']=int(budget); result['evaluations']=int(result['evaluations'])
     result['threshold']=float(training.regression_threshold); result['population_size']=int(population)
@@ -109,6 +130,7 @@ def run_one(method,seed,training,target,training_fitness,target_fitness,llm_seed
     result['training_regressions']=training_fitness.regression_count; result['heldout_regressions']=target_fitness.regression_count
     result['training_full_cost']=float(training.new_runtime.sum()); result['heldout_full_cost']=float(target.new_runtime.sum())
     result['selected_suite']=selected; result['selected_heldout']=selected['heldout']
+    result['selected_detection_suite']=selected_det; result['selected_detection_heldout']=selected_det['heldout']
     result['initial_first_suite']=first_eval.get('suite',[])
     result['initial_first_suite_ids']=[training.configuration_ids[i] for i in result['initial_first_suite']]
     result['initial_first_training']={k:first_eval.get(k) for k in ('detection_score','recall','severity_recall','coverage','cost','severity')}
@@ -118,6 +140,7 @@ def run_one(method,seed,training,target,training_fitness,target_fitness,llm_seed
         result['initial_llm_seed_training']=safe_metrics(training_fitness(llm_seed))
         result['initial_llm_seed_heldout']=score_holdout([i for i,v in enumerate(llm_seed) if v],target_fitness,target)
     if method=='matched_random_seed_nsga2':
+        result['matched_random_seed_ids']=[training.configuration_ids[i] for i,v in enumerate(random_seed_suite) if v]
         ids=[i for i,v in enumerate(random_seed_suite) if v]
         result['matched_random_seed_training']=safe_metrics(training_fitness(random_seed_suite))
         result['matched_random_seed_heldout']=score_holdout(ids,target_fitness,target)
@@ -130,6 +153,7 @@ def main():
     ap.add_argument('--output',default='results/abstract_aligned_study/main')
     ap.add_argument('--max-targets',type=int,default=None,help='Optional pilot cap, in chronological target transitions')
     ap.add_argument('--max-runs',type=int,default=None,help='Optional pilot cap on newly executed runs')
+    ap.add_argument('--only-targets',nargs='+',default=None,help='Run only these target pairs (for parallel workers); finished run files are skipped')
     args=ap.parse_args()
     cfg_path=Path(args.config)
     if not cfg_path.is_absolute(): cfg_path=ROOT/cfg_path
@@ -145,11 +169,14 @@ def main():
     if config.get('target_pairs')!='all_after_first':
         requested=set(config['target_pairs']); targets=[x for x in targets if pair_id(x[1]) in requested]
     if args.max_targets is not None:targets=targets[:args.max_targets]
+    if args.only_targets:targets=[x for x in targets if pair_id(x[1]) in set(args.only_targets)]
     design={**config,'study':'abstract-aligned chronological holdout','targets':[{'training_pair':pair_id(a),'target_pair':pair_id(b)} for a,b in targets],
-      'llm_seed_source':'suite_number 1 from a saved full-eligible-configuration pool response; suite 0 is reserved prior limited-pool response',
+      'llm_seed_source':'first accepted suite (suite_number 1) of the cached gpt-5.6-luna response for the training pair (seeds/<A>__<B>.json); the model saw the release-pair name and the encoded features of 128 sampled eligible configurations, no runtimes or labels',
       'same_suite_evaluation_budget':True,'initial_population_evaluations_counted':True,
-      'primary_methods':{'random_search':'random independent suites','coverage_greedy':'sampled greedy, 16 candidate additions scanned per step, each objective call charged','nsga2':'standard random initialization and NSGA-II','matched_random_seed_nsga2':'same seeded engine with one random suite in slot 1','llm_seed_nsga2':'one full-context LLM suite plus random remaining initial members','interactive_llm_nsga2':'same LLM initialization; reveal training Pareto front at half budget; continue under fixed preference'},
+      'primary_methods':{'random_search':'random independent suites','coverage_greedy':'sampled greedy, 16 candidate additions scanned per step, each objective call charged','nsga2':'standard random initialization and NSGA-II','matched_random_seed_nsga2':'same seeded engine; slot 1 holds a random suite of the same size as the LLM suite, drawn from the same 128-candidate pool','llm_seed_nsga2':'one LLM-proposed suite in slot 1 plus 39 random initial members','interactive_llm_nsga2':'same LLM initialization; reveal training Pareto front at half budget; continue under fixed preference'},
       'preference_policy':'hard cap at 10% of training full-suite measured cost; within the cap, equal weight to feature-pair coverage and cost reduction; fitness objectives remain unchanged',
+      'suite_choice_rules':{'selected':'preference rule above (coverage + cost saving under the cap); ignores detection','selected_detection':'best training detection score under the same cap; falls back to the preference rule when training has no regressions'},
+      'exclusion_rule':'rtQuality=1 and twoPass=1 rows removed from every revision (conservative; the dataset README documents the defect from v1.4.0 on), so every transition has the same 2,256 configurations',
       'statistics_unit':'paired stochastic run seed within a target transition; LLM response pool is fixed per transition and inference is conditional on that cached pool',
       'heldout_protocol':'search and choose a suite using only previous transition measurements; score on next transition after search completion'}
     out.mkdir(parents=True,exist_ok=True); (out/'design.json').write_text(json.dumps(design,indent=2),encoding='utf8')
@@ -172,8 +199,7 @@ def main():
         llm_seed,pool,seed_record=load_llm_seed(pool_path,train,target,int(config['llm_seed_suite_number']))
         pref=preference_profile(train,config['preference'])
         for search_seed in config['search_seeds']:
-          rng=random.Random(int(search_seed)^0x5A17)
-          random_seed_suite=_random_suite(train.n,rng)
+          random_seed_suite=matched_random_suite(train.n,pool['_candidate_indices'],sum(llm_seed),target_pair,int(search_seed))
           for method in config['methods']:
             name=f"{pair_id(target_pair)}_t{threshold:.4g}_{method}_s{search_seed}.json"
             path=run_dir/name

@@ -4,3 +4,15 @@ __pycache__/
 *.pyc
 
 .presentation-build/
+
+# deck build dependencies and temporary run files
+report/deck/node_modules/
+results/**/*.json.tmp
+report/deck/.llm8-build/
+report/deck/output/
+report/review_pdf/
+report/figures/vp8_search_cover.png
+results/llm8_matched_control_validation/
+results/llm8_pilot/
+results/llm8_pilot2/
+results/llm8_seed_callback_validation/

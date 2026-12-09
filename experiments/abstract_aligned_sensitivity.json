@@ -1,6 +1,6 @@
 {
   "data_dir": "../data/VP8",
-  "pool_dir": "../results/llm_population_study/llm_pools",
+  "pool_dir": "../results/abstract_aligned_study/llm_pools",
   "target_pairs": [
     "v0.9.2__v0.9.5",
     "v1.1.0__v1.2.0",
@@ -41,7 +41,7 @@
   "population_size": 40,
   "mutation_rate": 0.0004,
   "llm_seed_suite_number": 1,
-  "evaluation_budget": 600,
+  "evaluation_budget": 640,
   "primary_threshold": 0.05,
   "thresholds": [
     0.02,
@@ -67,5 +67,5 @@
     "llm_seed_nsga2",
     "interactive_llm_nsga2"
   ],
-  "budget_rationale": "600 evaluations selected from prior 120/600/3000 pilot; 600 materially improved NSGA-II hypervolume over 120 while keeping run time practical. Population 40, mutation 0.0004 selected by earlier exploratory tuning grid."
+  "budget_rationale": "640 evaluations (16 generations of 40): close to the 600 that the earlier 120/600/3000 pilot found practical, and chosen so the half-budget review point (320) falls on a generation boundary; every method then runs the same generation schedule. Population 40, mutation 0.0004 selected by earlier exploratory tuning grid."
 }

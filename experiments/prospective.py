@@ -10,7 +10,6 @@ from pathlib import Path
 from statistics import median
 
 import numpy as np
-from scipy.stats import mannwhitneyu
 
 from vp8sbse.data import Instance, available_pairs, load_instance
 from vp8sbse.fitness import Fitness
@@ -56,6 +55,8 @@ def choose_point(front, max_cost):
 
 
 def run(output_dir=OUTPUT):
+    from scipy.stats import mannwhitneyu
+
     output = Path(output_dir)
     protected = ('runs.json', 'comparisons.csv', 'design.json')
     existing = [str(output / name) for name in protected if (output / name).exists()]

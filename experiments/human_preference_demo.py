@@ -10,8 +10,8 @@ from experiments.abstract_aligned_study import ROOT,filtered,common_genome,load_
 DATA=ROOT/'data'/'VP8'
 DEFAULT_TRAIN=('v1.2.0','v1.3.0')
 DEFAULT_TARGET=('v1.3.0','v1.4.0')
-POOL=ROOT/'results'/'llm_population_study'/'llm_pools'
-BUDGET=600
+POOL=ROOT/'results'/'abstract_aligned_study'/'llm_pools'
+BUDGET=640
 
 def representatives(front,limit=10):
     chosen=[]; seen=set()
@@ -40,7 +40,7 @@ def run(auto=False,output=None):
     llm_seed,pool,record=load_llm_seed(POOL/f'{pair_id(DEFAULT_TARGET)}.json',training,target,1)
     evaluator=Fitness(training); holder={}; auto_profile={'max_cost_fraction':.10,'recall_weight':0.,'severity_weight':0.,'coverage_weight':.5,'cost_weight':.5}
     def show_and_ask(front):
-        print('\n=== Engineer review at evaluation 300 ===')
+        print('\n=== Engineer review at evaluation 320 ===')
         print('All values below come from the prior transition and are training scores.')
         print('ID | detection | recall | severity recall | pair coverage | cost/full cost | suite size')
         for i,p in enumerate(representatives(front),1):
@@ -48,7 +48,7 @@ def run(auto=False,output=None):
         if auto:
             pref,raw=make_profile(1,.10,training);holder.update(raw_profile=raw,participant_choice='automated default',participant_choice_text='balanced coverage and cost (automated default)',max_cost_fraction=.10)
             return pref
-        print('\nChoose how the next 300 evaluations should rank candidates:')
+        print('\nChoose how the next 320 evaluations should rank candidates:')
         print('1. Balance feature-pair coverage and test cost (default)')
         print('2. Prioritize recall and severity')
         print('3. Prioritize the smallest feasible suite')
@@ -64,7 +64,7 @@ def run(auto=False,output=None):
     def progress(row):
         print(f"evaluations={row['evaluations']} pareto_suites={len(row['front'])}",flush=True)
     print(f"Training pair: {pair_id(DEFAULT_TRAIN)}. Target performance is scored only after the suite is locked.")
-    print(f"LLM model: {pool.get('model')} | full-pool context: {pool.get('candidate_count')} eligible historical configurations | chosen suite: #{record['suite_number']}")
+    print(f"LLM model: {pool.get('model')} | model was shown {pool.get('candidate_count')} sampled configurations (features only) | chosen suite: #{record['suite_number']}")
     result=run_search('interactive',evaluator,training.n,BUDGET,seed=901,population_size=40,mutation_rate=.0004,
       seed_suites=[llm_seed],review=show_and_ask,progress=progress)
     if 'raw_profile' not in holder:

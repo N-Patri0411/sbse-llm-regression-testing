@@ -1,102 +1,83 @@
-# VP8 SBSE: Interactive LLM-Seeded NSGA-II
+# VP8 SBSE: selecting configurations to retest
 
-This repository implements the project promised in the submitted abstract: use standard NSGA-II to select VP8 configuration regression-test suites, then study whether an LLM-informed initial suite and engineer preference at a Pareto review improve the results.
+This project uses search-based software engineering (SBSE) to choose a VP8 encoder test suite after a release. The study first evaluates standard NSGA-II against random search and coverage-greedy search, then tests whether cached LLM-generated starting suites improve NSGA-II's search front. It also includes a fixed preference-guided arm and a suite-size-matched random control.
 
-## Final submission artifacts
+## Final submission
 
-- **Report:** [`report/VP8_Final_Report.pdf`](report/VP8_Final_Report.pdf), eight-page abstract-aligned report.
-- **Slides:** [`report/VP8_Interactive_LLM_NSGA_Aligned_v6.pptx`](report/VP8_Interactive_LLM_NSGA_Aligned_v6.pptx), 12-slide deck with editable execution flow diagrams, charts, speaker notes, and a live-demo handoff.
-- **Presenter guide:** [`report/presenter_guide.md`](report/presenter_guide.md), plain-English terms, slide talk track, stats and questions.
-- **Report source:** [`report/report_final.md`](report/report_final.md); rebuild with `python report/build_report.py`.
-- **Slide source:** [`report/build_abstract_aligned_presentation.mjs`](report/build_abstract_aligned_presentation.mjs).
-- **Main study configuration:** [`experiments/abstract_aligned_main.json`](experiments/abstract_aligned_main.json).
-- **Sensitivity configuration:** [`experiments/abstract_aligned_sensitivity.json`](experiments/abstract_aligned_sensitivity.json).
+| Deliverable | File |
+|---|---|
+| Final report (7 pages) | [report/VP8_Final_Report.pdf](report/VP8_Final_Report.pdf), source [report/report_final.md](report/report_final.md) |
+| Main presentation (10 slides) | [report/VP8_SBSE_Final_Presentation.pptx](report/VP8_SBSE_Final_Presentation.pptx), with a [PDF preview](report/VP8_SBSE_Final_Presentation.pdf) |
+| Study interpretation | [report/llm8_full_study/RESULTS.md](report/llm8_full_study/RESULTS.md) |
+| Presenter guide | [report/presenter_guide.md](report/presenter_guide.md) |
+| Raw runs and analysis | [results/llm8_full_study/](results/llm8_full_study/) |
 
-## Study in one view
+The presentation tells one story: formulate and run NSGA-II first; compare its baselines; then explain LLM seeding, the matched-size control, held-out results and midpoint preference.
 
-The problem is selecting a non-empty suite of VP8 configurations. Each suite is a binary vector over the configurations eligible for that release transition. The fitness function maximizes detection (50% regression recall, 50% severity recall) and feature-value-pair coverage, while minimizing measured execution cost.
+## Study design
 
-The six methods are Random Search, sampled coverage-greedy, standard NSGA-II, matched-random-seed NSGA-II, LLM-seeded NSGA-II, and interactive LLM-seeded NSGA-II. The four proposal-level methods are Random Search, coverage-greedy, standard NSGA-II, and interactive LLM-seeded NSGA-II. In the two LLM methods, one cached full-context LLM suite occupies one of 40 starting slots and the other 39 suites are random. The interactive method applies a preference after the search shows its initial Pareto front at evaluation 300. The preference changes selection, not the fitness equations.
+- 13 chronological target transitions, 30 stochastic seeds per method and 640 objective evaluations per run (initial population included): 2,340 runs total.
+- Six methods: random search, coverage-greedy, standard NSGA-II, LLM8+NSGA-II, preference-guided LLM8+NSGA-II, and size-matched random8+NSGA-II.
+- Each 40-suite LLM population starts with 8 cached Luna proposals and 32 random suites. The matched control replaces those 8 with random suites of the same cardinalities, drawn from the full eligible configuration universe.
+- Prompts see the full 2,256-configuration universe and permitted prior-transition data, but not outcomes from the held-out target transition. Eight cached responses are fixed across the 30 search seeds; these runs measure optimizer randomness, not LLM response variability.
+- The interactive arm applies a balanced coverage/cost preference at evaluation 320 with a 10% training-cost cap. It changes selection pressure, not the fitness objectives, and is an automated preference proxy rather than a human-subject study.
 
-The primary study has 13 chronological transitions, 30 paired random seeds per method and transition, and 600 complete suite fitness evaluations per run (2,340 runs). Threshold sensitivity uses 2% and 10% on three representative transitions (1,080 runs). The same cached LLM suggestion is reused across 30 stochastic runs for each transition; these do not represent 30 distinct LLM responses.
+## Main findings
 
-At 5%, standard NSGA-II and LLM-seeded NSGA-II did not differ significantly after Holm correction on hypervolume, IGD, held-out recall, severity recall, coverage, cost fraction or preference satisfaction. Median selected held-out recall was zero across methods. Interactive preference-guided NSGA-II increased coverage and reduced cost as intended, but did not improve recall and had lower general Pareto quality. The report gives the paired tests, effect sizes, confidence intervals and transition-level results. The result does not establish an accuracy gain or end-to-end speedup from LLM seeding.
+- Standard NSGA-II beats random search and coverage-greedy on training-front hypervolume on all 9 eligible three-objective transitions after Holm correction.
+- LLM8+NSGA-II improves training-front quality over both standard NSGA-II and the full-universe size-matched random control on all 9 eligible transitions, including the global Holm check across 54 front tests. Median A12 is about 1.00 for both comparisons.
+- Held-out regression recall is transition-specific. Across 220 held-out tests, no LLM8-versus-standard recall comparison and one LLM8-versus-matched-random recall comparison survive global Holm correction.
+- Every formal search uses 640 evaluations. The LLM-seeded searches did not show fewer iterations or faster total processing; cached response generation and network time are excluded from the search-time measurements.
+- Midpoint preference selected a different final suite in 349 of 390 paired runs, but did not produce a robust held-out recall gain over the LLM8 arm.
 
-## Project structure
+These results support a bounded claim: on this cached retrospective VP8 dataset, LLM seeding improves the **training Pareto front** beyond both ordinary and size-matched random initialization. It does not establish a general held-out accuracy or processing-time advantage.
+
+## Setup and commands
+
+Python 3.11 or newer. Install dependencies in a virtual environment:
+
+```sh
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Recreate tables and charts from committed raw data, then rebuild the report:
+
+```sh
+python -m experiments.llm8_comparison --output results/llm8_full_study --analyze-only
+python report/build_llm8_final.py
+python report/build_report.py
+```
+
+Rerun the 30-seed study into a separate output folder:
+
+```sh
+python -m experiments.llm8_comparison --output results/llm8_reproduction --seeds 30 --budget 640
+```
+
+For a one-transition live demonstration:
+
+```sh
+python -m experiments.llm8_comparison --output results/live_demo --methods nsga2 llm8_nsga2 interactive_llm8_nsga2 --seeds 1 --budget 640 --max-transitions 1 --verbose
+```
+
+The live demo is illustrative only; statistical claims use the 30-seed matrix. Raw JSON run records contain the seed, method, transition, objective evaluations, convergence history, final Pareto front summary and selected held-out suite outcome. CSV analysis tables include transition-level results, adjusted p-values, effect sizes and wins/ties/losses.
+
+The editable PPTX is already included. Its builder and chart-workbook patch are in `report/deck/`; rebuilding it uses the bundled Artifact Tool runtime and the paths configured in `report/deck/build_llm8_deck.mjs`.
+
+## Repository map
 
 ```text
-data/VP8/                                  VP8 dataset and source documentation
-vp8sbse/                                   data, fitness, search and CLI modules
-experiments/abstract_aligned_study.py      chronological holdout experiment runner
-experiments/analyze_abstract_aligned_study.py analysis and charts from raw run JSON
-experiments/abstract_aligned_*.json        primary and sensitivity experiment settings
-results/abstract_aligned_study/main_600/   primary per-run histories (local)
-results/abstract_aligned_study/sensitivity_2_10/ sensitivity per-run histories (local)
-results/abstract_aligned_study/analysis/   per-run metric CSV, statistics and figures
-results/abstract_aligned_study/sensitivity_analysis/ sensitivity tables and charts
-results/llm_population_study/llm_pools/    cached LLM prompts, responses and validated suites
-report/                                    final PDF, PPTX, sources and presenter guide
-requirements.txt                           Python dependencies
-.env.example                               safe API-key template
+data/VP8/                    dataset and provenance
+vp8sbse/                     data, fitness, NSGA-II and baseline search
+experiments/                 study runner, analysis, and live demo commands
+results/llm8_full_study/     2,340 raw runs, configuration, tables and manifest
+report/                      final report, main slides, builders and presenter guide
+tests/                       project checks
 ```
 
-Per-run JSON preserves the candidate fronts and convergence history and is several gigabytes. The compact `run_metrics.csv`, transition summaries, comparison tables and charts record outcomes for all 2,340 primary searches and 1,080 sensitivity searches. To keep GitHub manageable, the large full-history JSON folders are retained locally and can be regenerated with the fixed configs and cached LLM pools.
+## Statistical analysis
 
-## Setup
-
-Use Python 3.11 or newer. From the project root:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-The cached experiment pools allow reproduction without an API call. To request fresh LLM suggestions, copy `.env.example` to `.env` and set `OPENAI_API_KEY`; optionally set `OPENAI_MODEL`. The `.env` file is ignored by Git. Never commit or print the key. The stored pool used `gpt-5.6-luna`. New model responses may differ and can incur API charges.
-
-## Reproduce the primary and sensitivity studies
-
-The configs use the VP8 dataset and cached pools already in this repository. Existing outputs are skipped, so use a fresh output directory to reproduce a complete matrix:
-
-```powershell
-.\.venv\Scripts\python.exe -m experiments.abstract_aligned_study --config experiments/abstract_aligned_main.json --output results/abstract_aligned_study/reproduction_main
-.\.venv\Scripts\python.exe -m experiments.abstract_aligned_study --config experiments/abstract_aligned_sensitivity.json --output results/abstract_aligned_study/reproduction_sensitivity
-```
-
-Regenerate per-run metrics and figures from the saved JSON histories:
-
-```powershell
-.\.venv\Scripts\python.exe -m experiments.analyze_abstract_aligned_study --input results/abstract_aligned_study/reproduction_main --output results/abstract_aligned_study/reproduction_analysis
-.\.venv\Scripts\python.exe -m experiments.analyze_abstract_aligned_study --input results/abstract_aligned_study/reproduction_sensitivity --output results/abstract_aligned_study/reproduction_sensitivity_analysis
-```
-
-Outputs include `run_metrics.csv` (one row per independent search run), `transition_summary.csv`, `method_summary.csv`, paired `comparisons.csv`, convergence data, and figures. Statistics use paired Wilcoxon signed-rank tests, paired median-difference bootstrap intervals, Vargha–Delaney A12 and Holm correction. Recall is excluded when the target has no qualifying regressions.
-
-Parameters such as population size, mutation probability, thresholds, evaluation budget, run seeds and preference profile are in the JSON configs. Do not change them for an exact reproduction. A shorter development run can use `--max-targets 1 --max-runs 6`.
-
-## Live preference review demo
-
-The actual interactive demo uses a real cached VP8 LLM suite and pauses at evaluation 300 to show the initial Pareto candidates. Run:
-
-```powershell
-.\.venv\Scripts\python.exe -m experiments.human_preference_demo
-```
-
-Choose a preference and cost cap when prompted. The target result is scored only after search ends and the suite is locked. A non-interactive smoke run is:
-
-```powershell
-.\.venv\Scripts\python.exe -m experiments.human_preference_demo --auto --output results/abstract_aligned_study/live_demo_smoke.json
-```
-
-The smoke run was completed successfully. It reached all 600 evaluations and printed the held-out target metrics after the search. The demo requires no fresh API call because it reuses a validated cached suggestion.
-
-## Fitness and interpretation
-
-For a suite S and qualifying prior regressions G, recall is `|S ∩ G| / |G|`. Severity recall weights each regression by its relative runtime increase. Detection score is their equal-weight mean. Coverage is the fraction of distinct eligible feature-value pairs represented in S. Cost is the sum of later-release measured runtimes for configurations in S. NSGA-II maximizes detection and coverage while minimizing cost. The fitness remains fixed when an engineer provides a preference; the preference only guides selection among trade-offs.
-
-Target-release labels are unavailable to the search and are used only after locking a suite. The study is retrospective. Search wall-clock timings measure local evaluation and algorithm work, not actual VP8 codec execution, API generation latency, or end-to-end deployment time.
-
-## Security and reproducibility
-
-All stochastic runs use fixed search seeds 101–130. The cached LLM response is held constant within each transition; repeated runs estimate search randomness conditional on that response. Local wall-clock time varies by machine. Do not upload `.env`; it is ignored and does not appear in the Git history.
-
-
+For paired seeded-search contrasts, use Wilcoxon signed-rank tests. Independent random and greedy baseline contrasts use Mann-Whitney U. Holm correction is reported within contrast families and as a broader global sensitivity check. Vargha-Delaney A12 is a probability-of-superiority effect size: 0.5 indicates no directional advantage, and values nearer 1 favor the left-hand method for the metric being compared. Hypervolume is maximized; execution cost is minimized. See `results/llm8_full_study/front_quality_tests.csv`, `paired_tests.csv`, and `llm_wins_table.csv` for exact values.

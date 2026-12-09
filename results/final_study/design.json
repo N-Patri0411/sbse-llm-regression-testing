@@ -1,0 +1,61 @@
+{
+  "threshold": 0.05,
+  "mutation_rate": 0.0004,
+  "population": 40,
+  "prior_cost_cap": 0.1,
+  "random_initialization_seed_offset": 10000,
+  "matched_seed_offset": 20000,
+  "llm_caches": {
+    "v0.9.5__v0.9.6": {
+      "model": "gpt-5.6-luna",
+      "api_seconds": 10.14364659995772,
+      "repaired_suites": 3,
+      "random_fill": 1
+    },
+    "v1.3.0__v1.4.0": {
+      "model": "gpt-5.6-luna",
+      "api_seconds": 15.690707399975508,
+      "repaired_suites": 0,
+      "random_fill": 0
+    },
+    "v1.5.0__v1.6.1": {
+      "model": "gpt-5.6-luna",
+      "api_seconds": 8.618308000033721,
+      "repaired_suites": 4,
+      "random_fill": 18
+    }
+  },
+  "budget": 400,
+  "seeds": [
+    501,
+    502,
+    503,
+    504,
+    505,
+    506,
+    507,
+    508,
+    509,
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    518,
+    519,
+    520,
+    521,
+    522,
+    523,
+    524,
+    525,
+    526,
+    527,
+    528,
+    529,
+    530
+  ]
+}
