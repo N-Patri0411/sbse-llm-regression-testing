@@ -42,7 +42,7 @@ The UTF-8 setting avoids Windows console encoding problems. `.env` is ignored; c
 .\.venv\Scripts\python.exe report/build_report.py
 ```
 
-Analysis and report builders overwrite the corresponding generated tables, figure, report source, and PDF. The extraction command checks existing records and refuses to overwrite different files. The slide builder uses the bundled Artifact Tool paths configured in `report/deck/build_llm8_deck.mjs` and writes a separate validated output before copying it into place.
+Analysis and report builders overwrite the corresponding generated tables, figure, report source, and PDF. The extraction command checks existing records and refuses to overwrite different files. The slide builder uses the bundled Artifact Tool paths configured in `report/deck/build_llm8_deck.mjs` and writes a separate validated output in `report/deck/output/`; copy that output to the submission filename after inspection. It is tied to the configured Windows runtime and is not required to use the included PPTX.
 
 ## Live demonstrations
 
