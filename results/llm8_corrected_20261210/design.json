@@ -1,0 +1,64 @@
+{
+  "study": "cached full-candidate LLM 8+32 population comparison",
+  "selection_rule": "first proposal from each prompt batch, suite numbers (1, 6, 11, 16, 21, 26, 31, 36); target outcomes unused",
+  "pool_context": "2,256 candidates; historical prior-transition runtimes and regression labels; no held-out target outcomes",
+  "matched_random_control": "eight random suites sampled from the full eligible configuration universe, each exactly matching its paired LLM suite size",
+  "methods": [
+    "coverage_greedy",
+    "interactive_llm8_nsga2",
+    "llm8_nsga2",
+    "matched_random8_nsga2",
+    "nsga2",
+    "random_search"
+  ],
+  "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230
+  ],
+  "population_size": 40,
+  "evaluation_budget": 640,
+  "evaluation_budget_includes_initial_population": true,
+  "midpoint_interactive_review": [
+    320
+  ],
+  "preference": {
+    "max_cost_fraction": 0.1,
+    "recall_weight": 0.0,
+    "severity_weight": 0.0,
+    "coverage_weight": 0.5,
+    "cost_weight": 0.5
+  },
+  "threshold": 0.05,
+  "limitations": "30 seeds quantify stochastic search conditional on a fixed cached LLM pool; they are not 30 independent LLM responses.",
+  "evaluation_budgets": [
+    640
+  ]
+}

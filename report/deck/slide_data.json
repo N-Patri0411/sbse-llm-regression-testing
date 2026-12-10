@@ -22,13 +22,6 @@
       "interactive": ""
     },
     {
-      "label": "v0.9.7-p1 to v1.0.0",
-      "nsga2": "",
-      "llm8": "",
-      "matched": "",
-      "interactive": ""
-    },
-    {
       "label": "v0.9.7 to v0.9.7-p1",
       "nsga2": "0.0",
       "llm8": "0.0",
@@ -36,11 +29,18 @@
       "interactive": "0.0"
     },
     {
+      "label": "v0.9.7-p1 to v1.0.0",
+      "nsga2": "",
+      "llm8": "",
+      "matched": "",
+      "interactive": ""
+    },
+    {
       "label": "v1.0.0 to v1.1.0",
-      "nsga2": "0.0",
-      "llm8": "0.0",
-      "matched": "0.0",
-      "interactive": "0.0"
+      "nsga2": "0.003676470588235294",
+      "llm8": "0.003676470588235294",
+      "matched": "0.003676470588235294",
+      "interactive": "0.003676470588235294"
     },
     {
       "label": "v1.1.0 to v1.2.0",
@@ -51,17 +51,17 @@
     },
     {
       "label": "v1.2.0 to v1.3.0",
-      "nsga2": "0.006369426751592357",
-      "llm8": "0.006369426751592357",
-      "matched": "0.006369426751592357",
-      "interactive": "0.012738853503184714"
+      "nsga2": "0.0",
+      "llm8": "0.0031847133757961785",
+      "matched": "0.0",
+      "interactive": "0.006369426751592357"
     },
     {
       "label": "v1.3.0 to v1.4.0",
-      "nsga2": "0.15384615384615385",
-      "llm8": "0.15384615384615385",
-      "matched": "0.15384615384615385",
-      "interactive": "0.15384615384615385"
+      "nsga2": "0.0",
+      "llm8": "0.0",
+      "matched": "0.0",
+      "interactive": "0.0"
     },
     {
       "label": "v1.4.0 to v1.5.0",
@@ -73,23 +73,23 @@
     {
       "label": "v1.5.0 to v1.6.1",
       "nsga2": "0.018518518518518517",
-      "llm8": "0.037037037037037035",
+      "llm8": "0.009259259259259259",
       "matched": "0.018518518518518517",
-      "interactive": "0.037037037037037035"
+      "interactive": "0.018518518518518517"
     },
     {
       "label": "v1.6.1 to v1.7.0",
       "nsga2": "0.0",
-      "llm8": "0.125",
+      "llm8": "0.0",
       "matched": "0.0",
-      "interactive": "0.125"
+      "interactive": "0.0"
     },
     {
       "label": "v1.7.0 to v1.8.0",
       "nsga2": "0.0",
       "llm8": "0.0",
       "matched": "0.0",
-      "interactive": "0.058823529411764705"
+      "interactive": "0.0"
     }
   ],
   "frontQuality": [
@@ -170,15 +170,15 @@
     {
       "comparison": "llm8_nsga2 vs nsga2",
       "label": "LLM8 + NSGA-II vs NSGA-II",
-      "within_sig": 4,
+      "within_sig": 1,
       "global_sig": 0,
       "eligible": 9
     },
     {
       "comparison": "llm8_nsga2 vs matched_random8_nsga2",
       "label": "LLM8 + NSGA-II vs matched random8",
-      "within_sig": 3,
-      "global_sig": 1,
+      "within_sig": 0,
+      "global_sig": 0,
       "eligible": 9
     },
     {
@@ -189,7 +189,10 @@
       "eligible": 9
     }
   ],
-  "preferenceSuiteChanges": 349,
+  "preferenceSuiteChanges": 386,
+  "preferenceRecallSignificant": 0,
+  "preferenceCoverageSignificant": 9,
+  "preferenceCostSignificant": 1,
   "nRawRuns": 2340,
   "nTransitions": 13,
   "runsPerCell": 30,
