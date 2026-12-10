@@ -4,7 +4,7 @@ Nishanth Patri and Bharath Kamma
 
 ## Abstract
 
-After each VP8 release, engineers must decide which encoder configurations to test again. Testing all 2,256 consistently measured configurations is expensive, while a small suite may miss regressions or configuration interactions. We formulate regression-test suite selection as a multi-objective search problem and first evaluate standard NSGA-II against random search and coverage-greedy search. We then extend the submitted one-LLM-seed comparison: a 40-suite NSGA-II population begins with eight cached Luna proposals and 32 random suites. A size-matched random control tests whether the LLM's suite choices add value beyond suite size. Across 13 chronological target transitions, six methods and 30 stochastic seeds, all searches use 640 objective evaluations. NSGA-II improves three-objective training-front hypervolume over random and greedy baselines on all nine eligible training transitions. Eight-suite LLM seeding improves training hypervolume over both standard NSGA-II and the size-matched random control on all nine. This search-quality gain is not a uniform held-out accuracy gain: selected-suite recall differences are transition-specific, and only one LLM-versus-matched-random recall comparison survives Holm correction across the full set of 220 held-out tests. Search time is similar because the evaluation budget is fixed and cached LLM generation time is excluded. The evidence supports LLM initialization as a way to improve the search front on this retrospective VP8 data; it does not establish a general prediction or speed advantage.
+After each VP8 release, engineers must choose configurations to retest. We formulate this as a multi-objective search and compare NSGA-II, random and greedy baselines, and an eight-suite LLM initialization with a size-matched random control. Across 13 target transitions, six methods and 30 search seeds, each run uses 640 objective evaluations. The LLM-versus-standard training-front comparison is globally significant on 9 of nine eligible transitions. On held-out recall, 0 of 9 LLM-versus-standard transition tests survive correction across all 220 held-out tests. These retrospective results separate training-front quality from future-transition detection; they do not establish an end-to-end speedup.
 
 ## 1. Introduction and motivation
 
@@ -16,7 +16,7 @@ The primary contribution remains a student-designed NSGA-II formulation and its 
 
 ## 2. Related work
 
-NSGA-II is an elitist multi-objective genetic algorithm. It ranks candidate solutions by Pareto dominance and uses crowding distance to keep the front diverse [2]. Search-based product-line testing has used multi-objective formulations to balance configuration coverage, test-suite size and fault detection [3]. The VP8 benchmark comes from an empirical study of performance evolution in configurable systems, which measured configuration-dependent runtime changes across software releases [1]. Recent work has explored using language models to propose or modify search candidates [4]. Our study uses an LLM only for initial suites, keeps the evolutionary search under student-designed control, and tests whether its initialization improves on random seeds.
+NSGA-II is an elitist multi-objective genetic algorithm. It ranks candidate solutions by Pareto dominance and uses crowding distance to keep the front diverse [2]. Henard et al. use a genetic algorithm for product-line test generation, balancing pairwise coverage, number of products and test cost [3]. Kaltenecker et al. measured performance evolution in configurable systems, including VP8 [1]. Lange et al. study language models as evolutionary recombination operators on synthetic and neuroevolution tasks [4]; that is related to, but different from, the initialization studied here. Our contribution tests cached LLM suite initialization against ordinary and size-matched random starts for retrospective VP8 regression-suite selection; we do not claim these sources directly establish this specific initialization approach as novel.
 
 ## 3. Problem formulation
 
@@ -42,7 +42,9 @@ The landscape combines discrete recall jumps, overlapping feature-pair coverage,
 
 ## 4. Experimental design
 
-The source contains 15 VP8 revisions and 14 adjacent measured release changes. The chronological protocol uses the first change as training context, then evaluates 13 following target transitions. For each target, search sees only the immediately prior training transition. It selects one solution from the final training Pareto front under the same balanced coverage-cost rule, then scores that locked suite on the next target transition.
+The source contains 15 VP8 revisions and 14 adjacent measured release changes. The chronological protocol uses the first change as training context, then evaluates 13 following target transitions. For each target, search sees only the immediately prior training transition. It selects one solution from the final training Pareto front using a 10%-of-full-training-cost limit and equal weights on coverage and cost savings; if no front solution satisfies the limit, it selects the cheapest. This can favor small, broad-coverage suites even when another suite catches more regressions. The locked suite is then scored on the target transition.
+
+Parameters were tuned using populations 10, 20, and 40 and mutation rates 0.0002, 0.0004, and 0.0008 on two training pairs with three seeds and budget 120 per configuration. Population 40 and mutation 0.0004 achieved the highest mean normalized hypervolume under the recorded criterion (`results/tuning/selection.json`). This small exploratory grid includes one pair subsequently used in the broader study and is a limitation, not an independent tuning benchmark.
 
 Six methods are compared. Random search samples suites independently. Coverage-greedy repeatedly evaluates sampled additions and keeps the best coverage-cost move. Standard NSGA-II starts from 40 random suites. LLM8+NSGA-II starts with eight cached LLM suites and 32 random suites. The preference-guided variant uses the same population but receives the fixed preference profile at the midpoint. The size-matched random8+NSGA-II control replaces each of the eight LLM suites with a random suite of exactly the same cardinality, sampled from the full eligible configuration universe; the remaining 32 suites are identical in distribution to the baseline.
 
@@ -50,7 +52,7 @@ The eight LLM suites are the first accepted proposal from each of eight cached p
 
 Every method receives 30 fixed seeds per target transition and the same 640-evaluation search budget. This yields 2,340 raw run records (6 × 13 × 30). Interactive preference is applied at evaluation 320. The automated proxy caps preferred cost at 10% of full-suite training cost and gives equal weights to coverage and cost savings; recall and severity weights are zero. This preference does not change the fitness function. It changes ranking among solutions at the same Pareto rank. It is a repeatable proxy, not a human-subject study or a language-model edit after review.
 
-Search-front quality uses three-objective hypervolume only on the nine training transitions with qualifying regressions. We report held-out suite outcomes separately, because those answer whether a chosen suite generalizes to the next version. For paired seeded-search comparisons, tests are paired by seed with Wilcoxon signed-rank tests; NSGA-II versus independent random and greedy runs uses Mann–Whitney U. Vargha–Delaney A12 reports probability that a randomly selected left-method run has higher hypervolume (ties count half). Within each contrast, Holm correction is applied across eligible transitions. As a conservative sensitivity check, a second Holm correction covers all 54 front tests or all 220 held-out metric tests.
+Search-front quality uses three-objective hypervolume only on the nine training transitions with qualifying regressions. We report held-out suite outcomes separately. For paired seeded-search comparisons, tests are paired by seed with Wilcoxon signed-rank tests; NSGA-II versus independent random and greedy runs uses Mann-Whitney U. Vargha-Delaney A12 reports probability that a randomly selected left-method run has a higher value (ties count half). Holm correction is applied across eligible transitions within each contrast and metric, and across all 54 front tests or all 220 held-out metric tests as a broader sensitivity check.
 
 ## 5. Results
 
@@ -90,28 +92,28 @@ Training-front improvement does not automatically mean better regression recall 
 | v0.9.2 to v0.9.5 | 0.000 | 0.000 | 0.000 | 0.000 |
 | v0.9.5 to v0.9.6 | 0.000 | 0.000 | 0.000 | 0.000 |
 | v0.9.6 to v0.9.7 | N/A | N/A | N/A | N/A |
-| v0.9.7-p1 to v1.0.0 | N/A | N/A | N/A | N/A |
 | v0.9.7 to v0.9.7-p1 | 0.000 | 0.000 | 0.000 | 0.000 |
-| v1.0.0 to v1.1.0 | 0.000 | 0.000 | 0.000 | 0.000 |
+| v0.9.7-p1 to v1.0.0 | N/A | N/A | N/A | N/A |
+| v1.0.0 to v1.1.0 | 0.004 | 0.004 | 0.004 | 0.004 |
 | v1.1.0 to v1.2.0 | N/A | N/A | N/A | N/A |
-| v1.2.0 to v1.3.0 | 0.006 | 0.006 | 0.006 | 0.013 |
-| v1.3.0 to v1.4.0 | 0.154 | 0.154 | 0.154 | 0.154 |
+| v1.2.0 to v1.3.0 | 0.000 | 0.003 | 0.000 | 0.006 |
+| v1.3.0 to v1.4.0 | 0.000 | 0.000 | 0.000 | 0.000 |
 | v1.4.0 to v1.5.0 | N/A | N/A | N/A | N/A |
-| v1.5.0 to v1.6.1 | 0.019 | 0.037 | 0.019 | 0.037 |
-| v1.6.1 to v1.7.0 | 0.000 | 0.125 | 0.000 | 0.125 |
-| v1.7.0 to v1.8.0 | 0.000 | 0.000 | 0.000 | 0.059 |
+| v1.5.0 to v1.6.1 | 0.019 | 0.009 | 0.019 | 0.019 |
+| v1.6.1 to v1.7.0 | 0.000 | 0.000 | 0.000 | 0.000 |
+| v1.7.0 to v1.8.0 | 0.000 | 0.000 | 0.000 | 0.000 |
 
-On the nine target transitions with regressions, LLM8+NSGA-II has statistically different recall distributions from standard NSGA-II on four transitions under correction within that contrast and metric. Against the more informative size-matched random control, three of nine transitions differ under that per-family correction. Only one of 220 held-out tests survives the conservative global Holm correction for LLM8 versus matched random8 recall; none survive global correction for LLM8 versus standard NSGA-II recall. Differences are transition-specific, not a universal recall advantage. Equal transition medians can still accompany a significant paired distribution difference because the run-by-run paired ranks differ.
+For LLM8 versus standard NSGA-II, 1 of 9 eligible target recall comparisons survive within-family correction and 0 survive global correction. For LLM8 versus matched random8, the corresponding counts are 0 of 9 and 0. A significant two-sided test indicates a difference, not automatically a win for LLM8. Equal transition medians can accompany a significant paired distribution difference.
 
 | Held-out recall contrast | Within-contrast Holm significant | Global Holm significant |
 | --- | --- | --- |
-| LLM8 + NSGA-II vs NSGA-II | 4/9 | 0/220 |
-| LLM8 + NSGA-II vs matched random8 | 3/9 | 1/220 |
+| LLM8 + NSGA-II vs NSGA-II | 1/9 | 0/220 |
+| LLM8 + NSGA-II vs matched random8 | 0/9 | 0/220 |
 | Preference-guided vs LLM8 + NSGA-II | 0/9 | 0/220 |
 
-The held-out suite cost share is higher for the LLM-seeded method on multiple transitions. For LLM8 versus matched random8, cost differs on 6 of 13 transitions after within-contrast correction, but only 1 survives the 220-test global correction. The contrast table and raw values are in `paired_tests.csv`. A larger cost share is a tradeoff, not an improvement. A12 is provided in the CSV; higher means the left method has higher values, so lower is preferable for cost.
+For LLM8 versus matched random8, held-out cost differs on 1 of 13 transitions after within-contrast correction and 0 after global correction. A larger cost share is a tradeoff, not an improvement; A12 in the CSV describes higher values, so its direction must be interpreted accordingly for cost.
 
-For a concrete example, target v1.6.1 to v1.7.0 shows strong training-front differences and an isolated held-out recall signal. The first table reports raw, within-contrast and global Holm p-values with A12 for training hypervolume. The second reports the held-out metrics; on cost, higher A12 means the LLM method used more budget, which is worse.
+For target v1.6.1 to v1.7.0, the target has 8 qualifying regressions. The LLM8-selected suites have median size 21.5, median held-out cost share 0.510%, and median held-out recall 0.000. These are observed values. The balanced selector may favor low-cost, broad suites that miss regressions; historical regressions may also fail to recur. The study does not establish which mechanism caused each miss. The following tables give the transition-specific training and held-out tests.
 
 | Training-front contrast | Raw p | Holm within contrast | Global Holm (54 tests) | A12 (higher HV better) |
 | --- | --- | --- | --- | --- |
@@ -123,20 +125,20 @@ For a concrete example, target v1.6.1 to v1.7.0 shows strong training-front diff
 
 | Held-out contrast | Metric | Raw p | Holm within metric family | Global Holm (220 tests) | A12 (higher value) |
 | --- | --- | --- | --- | --- | --- |
-| LLM8 vs NSGA-II | recall | 0.0003 | 0.0031 | 0.0724 | 0.767 |
-| LLM8 vs matched random8 | recall | 0.0002 | 0.0015 | 0.0344 | 0.767 |
-| Preference-guided vs LLM8 | recall | 0.0833 | 0.6661 | 1.0000 | 0.550 |
-| LLM8 vs matched random8 | cost_fraction | <0.0001 | 0.0004 | 0.0059 | 0.851 |
+| LLM8 vs NSGA-II | recall | 0.0833 | 0.5829 | 1.0000 | 0.450 |
+| LLM8 vs matched random8 | recall | 0.0833 | 0.5829 | 1.0000 | 0.450 |
+| Preference-guided vs LLM8 | recall | 1.0000 | 1.0000 | 1.0000 | 0.500 |
+| LLM8 vs matched random8 | cost_fraction | 0.0234 | 0.2575 | 1.0000 | 0.362 |
 
-Across the four principal NSGA-based methods, the median of transition-level median recall is 0.000 for standard NSGA-II, 0.000 for LLM8+NSGA-II, and 0.000 for matched random8. The median is zero for many transitions because regressions are rare and discrete; it is not evidence that no individual run found regressions. We therefore show all transition rows and count ties, not a single pooled average.
+Across the principal NSGA-based methods, the median of transition-level median recall is 0.000 for standard NSGA-II, 0.000 for LLM8+NSGA-II, and 0.000 for matched random8. A zero median does not imply that no individual run found regressions. We show each transition and count ties rather than relying on a single pooled average.
 
 ### 5.3 Preference-guided continuation
 
-At evaluation 320 the interactive arm exposes its current training Pareto front and applies a balanced preference for coverage and lower execution cost under a fixed 10% training-cost limit. The original fitness objectives remain unchanged. This emulates an engineer translating a stated testing tradeoff into an NSGA-II tie-break preference; it does not use an LLM at review time. It changes the selected final suite in 349 of 390 paired interactive-versus-LLM8 runs. However, no recall or coverage difference survives correction within their metric families, and only one transition shows a corrected cost difference. The evidence shows that preference guidance can redirect the search/selection, but does not establish a general held-out accuracy improvement.
+At evaluation 320 the interactive arm applies a balanced preference for coverage and lower execution cost under a fixed 10% training-cost target. The original fitness objectives remain unchanged. This automated profile is not an LLM edit or human study. It changes the selected final suite in 386 of 390 paired interactive-versus-LLM8 runs. Within-family corrected differences appear on 0 recall, 9 coverage, and 1 cost transitions; direction and magnitude require the per-transition table.
 
 ### 5.4 Search time and evaluation budget
 
-Each formal search uses the same 640 objective evaluations. The median search time (median of transition-level medians) was 0.396 s for standard NSGA-II, 0.489 s for LLM8+NSGA-II, and 0.400 s for matched random8 on this machine. These are essentially similar; the LLM seed did not allow fewer NSGA-II evaluations. Cached LLM response generation time and network delay are not included, so the study does not show an end-to-end processing-time advantage.
+Each formal search uses the same 640 objective evaluations. The median search time (median of transition-level medians) was 0.524 s for standard NSGA-II, 0.528 s for LLM8+NSGA-II, and 0.517 s for matched random8. Worker batches ran concurrently, so local contention can affect timing. Cached LLM generation and network delay are excluded, and no end-to-end speedup is established.
 
 ## 6. Interpretation and threats to validity
 
@@ -152,11 +154,11 @@ External validity is limited to VP8, the observed workloads and the recorded mac
 
 The project first defines and evaluates a conventional NSGA-II search for selecting VP8 regression test suites. It beats random search and coverage-greedy on training-front hypervolume across all nine three-objective transitions. In the added 8+32 comparison, cached LLM suites improve that training-front quality beyond both NSGA-II's random initialization and same-size random suites. This is the strongest evidence that pre-seeding helped in this study.
 
-The gain is not a guaranteed increase in held-out regression recall, and the LLM method did not use fewer NSGA-II evaluations or show faster search time. Midpoint preference changes which tradeoff the search favors without changing the fitness function, but this fixed proxy did not produce a robust recall advantage. The next useful study would collect multiple fresh LLM responses per transition and evaluate changes prospectively, with code diffs and a broader set of systems.
+The gain is not a guaranteed increase in held-out regression recall, and all methods used the same number of evaluations. Midpoint preference changes which tradeoff the search favors without changing the fitness function; transition-specific held-out differences are reported above. Future work should collect independent LLM responses and evaluate changes prospectively, with code diffs and a broader set of systems.
 
 ## Reproducibility and artifacts
 
-The full raw data is one JSON record per method, transition and seed in `results/llm8_full_study/runs/`. Run `python -m experiments.llm8_comparison --output results/llm8_full_study --analyze-only` to recreate the analysis tables and `python report/build_llm8_final.py` followed by `python report/build_report.py` to rebuild report figures and PDF. To rerun the full matrix, use `python -m experiments.llm8_comparison --output results/llm8_reproduction --seeds 30 --budget 640`. The live demo uses a separate one-seed run and is not included in the statistical evidence.
+The corrected raw data is one JSON record per method, transition and seed in `results/llm8_corrected_20261210/runs/`. Run `python -m experiments.llm8_comparison --output results/llm8_corrected_20261210 --analyze-only` to recreate tables, then `python report/build_llm8_final.py` and `python report/build_report.py`. The previous held-out results are invalid due to an index-versus-mask error, described in `report/HELDOUT_CORRECTION.md`. The live demo is separate from the statistical evidence.
 
 ## References
 

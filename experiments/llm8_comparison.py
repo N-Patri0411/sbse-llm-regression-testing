@@ -140,7 +140,8 @@ def run_one(method, seed, training, target, llm, pref, budget, verbose=False):
         point['heldout'] = score_holdout(point['suite'], test, target)
         point['suite_ids'] = [training.configuration_ids[i] for i in point['suite']]
     chosen = choose_point(search['front'], preference)
-    selected_suite_idx = [i for i, x in enumerate(chosen['suite']) if x]
+    # Search candidates store configuration indices, not a binary mask.
+    selected_suite_idx = list(chosen['suite'])
     selected_target = score_holdout(selected_suite_idx, test, target)
     history = [{'evaluations': h['evaluations'], 'hv': volume(h['front'], full_cost),
                 'front_size': len(h['front'])} for h in search['history']]
@@ -190,7 +191,9 @@ def write_csv(path, records):
 def analyze(rows, out):
     summary, per_transition, tests = [], [], []
     metrics = ('recall', 'coverage', 'cost_fraction', 'severity_recall')
-    for pair in dict.fromkeys(r['instance'] for r in rows):
+    chronological = {pair_id(p): i for i, p in enumerate(available_pairs(DATA_DIR))}
+    ordered_pairs = sorted({r['instance'] for r in rows}, key=lambda p: chronological.get(p, len(chronological)))
+    for pair in ordered_pairs:
         groups = {m: [r for r in rows if r['instance'] == pair and r['method'] == m] for m in METHODS}
         for method, group in groups.items():
             if not group: continue
@@ -214,21 +217,30 @@ def analyze(rows, out):
                 # SciPy returns NaN (and warns) when every paired difference is
                 # zero. Record this as p=1: the samples provide no evidence of
                 # a difference, and keep the tie count explicit below.
-                if all(x == y for x, y in pairs):
+                independent = left == 'nsga2' and right in ('random_search', 'coverage_greedy')
+                if independent and len(set(a + b)) == 1:
+                    stat = type('Stat',(),{'statistic':len(a)*len(b)/2,'pvalue':1.})()
+                    test_name = 'Mann-Whitney U'
+                elif independent:
+                    stat = mannwhitneyu(a, b, alternative='two-sided')
+                    test_name = 'Mann-Whitney U'
+                elif all(x == y for x, y in pairs):
                     stat = type('Stat',(),{'statistic':0.,'pvalue':1.})()
+                    test_name = 'Wilcoxon signed-rank'
                 else:
                     try: stat = wilcoxon(a,b,alternative='two-sided',method='auto')
                     except ValueError: stat = type('Stat',(),{'statistic':0.,'pvalue':1.})()
+                    test_name = 'Wilcoxon signed-rank'
                 per_transition.append({'transition':pair,'comparison':f'{left} vs {right}','metric':metric,
                     'n_pairs':len(a),'left_median':median(a),'right_median':median(b),
                     'median_paired_delta':median([x-y for x,y in pairs]),'wins':sum(x>y for x,y in pairs),
                     'losses':sum(x<y for x,y in pairs),'ties':sum(x==y for x,y in pairs),
-                    'p_wilcoxon':float(stat.pvalue),'A12_greater':a12(a,b)})
+                    'test':test_name,'p_value':float(stat.pvalue),'A12_greater':a12(a,b)})
     if per_transition:
         # Conservative sensitivity family across every transition × contrast ×
         # metric test in this CSV. This guards against selective emphasis across
         # both outcomes and algorithms, at the cost of lower power.
-        global_adj = holm([r['p_wilcoxon'] for r in per_transition])
+        global_adj = holm([r['p_value'] for r in per_transition])
         for r, p in zip(per_transition, global_adj):
             r['p_holm_global_all_tests'] = p
         # Planned family: for each named contrast and outcome, correct across
@@ -240,7 +252,7 @@ def analyze(rows, out):
         for r in per_transition:
             r['p_holm_within_contrast_metric_family'] = None
         for indices in families.values():
-            adj=holm([per_transition[i]['p_wilcoxon'] for i in indices])
+            adj=holm([per_transition[i]['p_value'] for i in indices])
             for i,p in zip(indices,adj):
                 per_transition[i]['p_holm_within_contrast_metric_family']=p
     write_csv(out/'summary_long.csv',summary)
@@ -250,7 +262,7 @@ def analyze(rows, out):
     # no training regressions and are excluded from this 3-objective analysis.
     front_rows = []
     front_summary = []
-    eligible_pairs = [pair for pair in dict.fromkeys(r['instance'] for r in rows)
+    eligible_pairs = [pair for pair in ordered_pairs
                       if next(r['training_regressions'] for r in rows if r['instance']==pair)>0]
     for pair in eligible_pairs:
         groups = {m: [r for r in rows if r['instance']==pair and r['method']==m] for m in METHODS}
@@ -300,7 +312,7 @@ def analyze(rows, out):
     # LLM wins table: one compact row per transition and metric, no graph dump.
     by_key={(r['transition'],r['method'],r['metric']):r for r in summary}
     wins=[]
-    for pair in dict.fromkeys(r['instance'] for r in rows):
+    for pair in ordered_pairs:
         row={'transition':pair}
         for method in ('nsga2','llm8_nsga2','interactive_llm8_nsga2','matched_random8_nsga2'):
             for metric in ('recall','coverage','cost_fraction'):
@@ -338,8 +350,9 @@ def analyze(rows, out):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--output',type=Path,default=ROOT/'results/llm8_full_study')
+    ap.add_argument('--output',type=Path,default=ROOT/'results/llm8_corrected_20261210')
     ap.add_argument('--max-transitions',type=int)
+    ap.add_argument('--only-targets', nargs='+', help='Only these target pair IDs (for independent worker batches)')
     ap.add_argument('--max-runs',type=int)
     ap.add_argument('--methods',nargs='+',choices=METHODS,default=list(METHODS))
     ap.add_argument('--seeds',type=int,default=30,help='Number of stochastic seeds, starting at 201')
@@ -352,6 +365,12 @@ def main():
     run_dir=out/'runs'; run_dir.mkdir(parents=True,exist_ok=True)
     if not args.analyze_only:
         all_pairs=available_pairs(DATA_DIR); transitions=list(zip(all_pairs,all_pairs[1:]))
+        if args.only_targets:
+            wanted = set(args.only_targets)
+            transitions = [(train, target) for train, target in transitions if pair_id(target) in wanted]
+            found = {pair_id(target) for _, target in transitions}
+            if found != wanted:
+                ap.error(f'Unknown target pair IDs: {sorted(wanted - found)}')
         if args.max_transitions is not None: transitions=transitions[:args.max_transitions]
         run_count=0
         manifest={'study':'cached full-candidate LLM 8+32 population comparison',
@@ -392,8 +411,14 @@ def main():
     else:
         rows=[json.loads(p.read_text(encoding='utf8')) for p in sorted(run_dir.glob('*.json'))]
     summary,tests,wins=analyze(rows,out)
+    counts = {}
+    for row in rows:
+        key = f"{row['instance']}|{row['method']}"
+        counts[key] = counts.get(key, 0) + 1
+    budgets = sorted({r['budget'] for r in rows})
     (out/'run_manifest.json').write_text(json.dumps({'raw_runs':len(rows),'transitions':len({r['instance'] for r in rows}),
-      'runs_per_method_per_transition':30,'evaluation_budget_each':640,
+      'runs_per_method_per_transition':sorted(set(counts.values())), 'evaluation_budgets':budgets,
+      'seeds': sorted({r['seed'] for r in rows}),
       'methods':sorted({r['method'] for r in rows}),'analysis_files':['summary_long.csv','paired_tests.csv','llm_wins_table.csv','front_quality_summary.csv','front_quality_tests.csv']},indent=2),encoding='utf8')
     design_path=out/'design.json'
     if design_path.exists():
@@ -401,9 +426,9 @@ def main():
     else:
         design={'study':'cached full-candidate LLM 8+32 population comparison'}
     design.update({'methods':sorted({r['method'] for r in rows}),
-                   'seeds':list(range(201,231)),'population_size':POPULATION,
-                   'evaluation_budget':BUDGET,'evaluation_budget_includes_initial_population':True,
-                   'midpoint_interactive_review':BUDGET//2,'threshold':THRESHOLD,
+                   'seeds':sorted({r['seed'] for r in rows}),'population_size':POPULATION,
+                   'evaluation_budgets':budgets,'evaluation_budget_includes_initial_population':True,
+                   'midpoint_interactive_review':sorted({r['budget']//2 for r in rows}),'threshold':THRESHOLD,
                    'selection_rule':f'first proposal from each prompt batch, suite numbers {LLM_SUITE_IDS}; target outcomes unused',
                    'pool_context':'2,256 candidates; historical prior-transition runtimes and regression labels; no held-out target outcomes',
                    'matched_random_control':'eight random suites sampled from the full eligible configuration universe, each exactly matching its paired LLM suite size',

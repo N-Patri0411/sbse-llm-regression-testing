@@ -1,16 +1,17 @@
 """Live interactive demo: show the midpoint Pareto front, record a person’s choice, continue."""
-import argparse,json
+import argparse,json,random
 from pathlib import Path
 import numpy as np
 from vp8sbse.data import load_instance
 from vp8sbse.fitness import Fitness
-from vp8sbse.search import run_search
-from experiments.abstract_aligned_study import ROOT,filtered,common_genome,load_llm_seed,preference_profile,choose_point,score_holdout,pair_id
+from vp8sbse.search import run_search, _random_suite
+from experiments.abstract_aligned_study import ROOT,filtered,common_genome,preference_profile,choose_point,choose_detection_point,score_holdout,pair_id
+from experiments.llm8_comparison import load_llm_suites, POOL_DIR
 
 DATA=ROOT/'data'/'VP8'
 DEFAULT_TRAIN=('v1.2.0','v1.3.0')
 DEFAULT_TARGET=('v1.3.0','v1.4.0')
-POOL=ROOT/'results'/'abstract_aligned_study'/'llm_pools'
+POOL=POOL_DIR
 BUDGET=640
 
 def representatives(front,limit=10):
@@ -37,7 +38,10 @@ def run(auto=False,output=None):
     training,target,_,_=common_genome(
         filtered(load_instance(DATA,*DEFAULT_TRAIN,.05)),
         filtered(load_instance(DATA,*DEFAULT_TARGET,.05)))
-    llm_seed,pool,record=load_llm_seed(POOL/f'{pair_id(DEFAULT_TARGET)}.json',training,target,1)
+    llm_suites,pool=load_llm_suites(POOL/f'{pair_id(DEFAULT_TARGET)}.json',DEFAULT_TARGET,training,target)
+    rng=random.Random(f'common|{pair_id(DEFAULT_TARGET)}|901')
+    common=[_random_suite(training.n,rng) for _ in range(40)]
+    initial=[s['bits'] for s in llm_suites]+common[8:]
     evaluator=Fitness(training); holder={}; auto_profile={'max_cost_fraction':.10,'recall_weight':0.,'severity_weight':0.,'coverage_weight':.5,'cost_weight':.5}
     def show_and_ask(front):
         print('\n=== Engineer review at evaluation 320 ===')
@@ -64,15 +68,17 @@ def run(auto=False,output=None):
     def progress(row):
         print(f"evaluations={row['evaluations']} pareto_suites={len(row['front'])}",flush=True)
     print(f"Training pair: {pair_id(DEFAULT_TRAIN)}. Target performance is scored only after the suite is locked.")
-    print(f"LLM model: {pool.get('model')} | model was shown {pool.get('candidate_count')} sampled configurations (features only) | chosen suite: #{record['suite_number']}")
+    print(f"LLM model: {pool.get('model')} | eligible configurations: {pool.get('candidate_count')} | cached LLM suites: {[s['suite_number'] for s in llm_suites]}")
     result=run_search('interactive',evaluator,training.n,BUDGET,seed=901,population_size=40,mutation_rate=.0004,
-      seed_suites=[llm_seed],review=show_and_ask,progress=progress)
+      initial_population=initial,review=show_and_ask,progress=progress)
     if 'raw_profile' not in holder:
         raw={'max_cost_fraction':.10,'recall_weight':0.,'severity_weight':0.,'coverage_weight':.5,'cost_weight':.5}
         holder.update(raw_profile=raw,participant_choice_text='balanced coverage and cost (automated default)',max_cost_fraction=.10)
-    pref,_=make_profile(1,float(holder['max_cost_fraction']),training)
+    choice = int(holder.get('participant_choice', 1)) if not auto else 1
+    pref,_=make_profile(choice,float(holder['max_cost_fraction']),training)
     # Use only the preference supplied at the midpoint to select the returned suite.
-    chosen=choose_point(result['front'],pref)
+    chosen=(choose_detection_point(result['front'],pref) if choice == 2
+            else choose_point(result['front'],pref))
     chosen_ids=[training.configuration_ids[i] for i in chosen['suite']]
     # The suite is locked before measuring the next release pair.
     target_fitness=Fitness(target)

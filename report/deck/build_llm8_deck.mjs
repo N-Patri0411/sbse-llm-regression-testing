@@ -8,13 +8,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const DECK_DIR = path.join(ROOT, 'report', 'deck');
 const STAGE = path.join(DECK_DIR, '.llm8-build');
 const OUT = path.join(DECK_DIR, 'output');
-const FINAL = path.join(OUT, 'VP8_SBSE_Final_Presentation_Cleaned_v2.pptx');
+const FINAL = path.join(OUT, 'VP8_SBSE_Final_Presentation_Corrected.pptx');
 const CANDIDATE = path.join(STAGE, 'candidate.pptx');
-const SKILL_DIR = 'C:/Users/Geniu/.codex/plugins/cache/openai-primary-runtime/presentations/26.1208.11412/skills/presentations';
+const SKILL_DIR = 'C:/Users/Geniu/.codex/plugins/cache/openai-primary-runtime/presentations/26.1209.12334/skills/presentations';
 const SKILL_HELPER = path.join(SKILL_DIR, 'container_tools/artifact_tool_utils.mjs');
 const HELPER = await import(pathToFileURL(SKILL_HELPER).href);
 const { resolvePresentationFont, makeSpeakerNotesParagraphs, finalizePresentation } = HELPER;
-const py = 'C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1208-852-0_26.1208.852.0_x64__3k8sg7r9htsxt/dependencies/python/python.exe';
+const py = 'C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt/dependencies/python/python.exe';
 const FONT = 'Arial';
 registerPdfFontFace({family:FONT,source:await fs.readFile('C:/Windows/Fonts/arial.ttf')});
 const D = JSON.parse(await fs.readFile(path.join(DECK_DIR, 'slide_data.json'), 'utf8'));
@@ -196,11 +196,11 @@ function styleTable(table, rows, cols, headerFill=C.navy, fontSize='11pt') {
   heading(s,'Held-out recall gains vary by release transition','Median recall of one suite selected from each training Pareto front; N/A means the target has no qualifying regression.',8);
   const rows=[['Target transition','NSGA-II','LLM8 + NSGA-II','Matched random8','Preference-guided']];
   for(const r of D.transitions) rows.push([r.label,
-    r.nsga2==null?'N/A':Number(r.nsga2).toFixed(3),r.llm8==null?'N/A':Number(r.llm8).toFixed(3),
-    r.matched==null?'N/A':Number(r.matched).toFixed(3),r.interactive==null?'N/A':Number(r.interactive).toFixed(3)]);
+    r.nsga2==null||r.nsga2===''?'N/A':Number(r.nsga2).toFixed(3),r.llm8==null||r.llm8===''?'N/A':Number(r.llm8).toFixed(3),
+    r.matched==null||r.matched===''?'N/A':Number(r.matched).toFixed(3),r.interactive==null||r.interactive===''?'N/A':Number(r.interactive).toFixed(3)]);
   const t=s.tables.add({rows:rows.length,columns:5,left:64,top:168,width:1150,height:455,columnWidths:[325,170,220,220,215],values:rows});
   styleTable(t,rows.length,5,C.navy,'10.5pt');
-  notes(s,['Read each row as a different future release target. Do not treat the 13 rows as interchangeable independent samples.','Recall is a proportion of target regressions caught by the single suite selected from the final front.','LLM seeding sometimes improves held-out recall versus NSGA-II, but the direction is not consistent. Compared with size-matched random seeding, three transitions differ under within-contrast correction, and only one survives the broad 220-test Holm correction.'],['Exact transition-level medians and per-seed wins: results/llm8_full_study/llm_wins_table.csv.','Paired tests, A12 and adjusted p-values: results/llm8_full_study/paired_tests.csv.']);
+  notes(s,['Read each row as a different future release target. Do not treat the 13 rows as interchangeable independent samples.','Recall is a proportion of target regressions caught by the single suite selected from the final front.','Use the corrected per-transition table and adjusted tests to interpret direction; a difference in medians alone is not proof of a general gain.'],['Exact corrected medians and per-seed wins: results/llm8_corrected_20261210/llm_wins_table.csv.','Corrected tests, A12 and adjusted p-values: results/llm8_corrected_20261210/paired_tests.csv.']);
 }
 
 // 9. Preference-guided continuation
@@ -211,7 +211,7 @@ function styleTable(table, rows, cols, headerFill=C.navy, fontSize='11pt') {
   const bodies=[
     'Same three objectives: detection, feature-pair coverage and execution cost. Same LLM8+32 starting population and 640-evaluation budget.',
     'A preference profile caps cost at 10% of the full training suite and gives equal weight to coverage and cost savings. It breaks ties within Pareto rank.',
-    `${D.preferenceSuiteChanges}/390 paired runs selected a different final suite. No corrected recall or coverage win over LLM8; cost differed on one transition.`
+    `${D.preferenceSuiteChanges}/390 paired runs selected a different final suite. Within-family corrected differences: ${D.preferenceRecallSignificant} recall, ${D.preferenceCoverageSignificant} coverage, ${D.preferenceCostSignificant} cost transitions.`
   ];
   for(let i=0;i<3;i++){text(s,`pref-head-${i}`,heads[i],x[i],207,330,36,{size:'18pt',bold:true,color:[C.teal,C.coral,C.blue][i]});line(s,`pref-rule-${i}`,x[i],247,x[i]+318,247,[C.teal,C.coral,C.blue][i],2);text(s,`pref-body-${i}`,bodies[i],x[i],271,325,165,{size:'15pt',color:C.ink});}
   notes(s,['Explain the automated profile naturally while presenting: it is a repeatable stand-in for one engineer saying “balance coverage and test cost.” It makes the experiment reproducible; it is not evidence from a multi-engineer study.','The review happens at evaluation 320. The preference is translated into a rule for choosing among Pareto-ranked suites.','The fitness function remains unchanged; preference affects which non-dominated solutions are favored within a Pareto rank.','A live team member can supply an actual preference in the demo. Cached model output means search timing excludes LLM response generation and network time.'],['Preference settings and midpoint: results/llm8_full_study/design.json.','Paired results: results/llm8_full_study/paired_tests.csv.']);
@@ -224,14 +224,14 @@ function styleTable(table, rows, cols, headerFill=C.navy, fontSize='11pt') {
   const bullets=[
     ['1','NSGA-II is the strongest main search: its training Pareto front beats random and greedy on all 9 eligible transitions.'],
     ['2','Eight LLM seeds improve training-front quality beyond standard NSGA-II and size-matched random seeds in this dataset.'],
-    ['3','Held-out regression recall remains transition-specific; the LLM did not reduce NSGA-II evaluations or search time.']
+    ['3','Held-out regression recall remains transition-specific; all searches used the same evaluation budget.']
   ];
   bullets.forEach(([n,b],i)=>{const y=151+i*106;box(s,`close-number-${i}`,68,y,54,54,[C.teal,C.coral,C.gold][i],'none',0,'ellipse');text(s,`close-n-${i}`,n,68,y+8,54,38,{size:'20pt',bold:true,color:C.white,align:'center'});text(s,`close-b-${i}`,b,146,y-1,1030,63,{size:'17pt',color:C.white});});
   line(s,'demo-separator',70,494,1208,494,'#496175',1.3);
   text(s,'demo-label','LIVE RUN',74,519,180,31,{size:'12pt',bold:true,color:'#A9D9D4'});
-  text(s,'demo-command','python -m experiments.llm8_comparison --output results/live_demo --methods nsga2 llm8_nsga2 interactive_llm8_nsga2 --seeds 1 --budget 640 --max-transitions 1 --verbose',74,556,1125,65,{size:'10.5pt',color:C.white});
+  text(s,'demo-command','python -m experiments.llm8_comparison --output results/live_demo --methods nsga2 llm8_nsga2 interactive_llm8_nsga2 --seeds 1 --budget 640 --max-transitions 1 --verbose --overwrite',74,556,1125,65,{size:'10.5pt',color:C.white});
   text(s,'demo-disclaimer','One illustrative run only; statistical claims use the 30-seed matrix.',74,626,1100,24,{size:'10pt',color:'#C4D1D8'});
-  notes(s,['Close with the distinction between training optimization and future-release prediction.','The live run command shows a real VP8 transition and will print objective evaluations and the midpoint pause. One seed is for demonstration only, not statistical inference.','Invite questions about the binary representation, objective equations, why NSGA-II suits a Pareto landscape, and what the cached LLM prompt could and could not see.'],['Reproduction guide: README.md.','Raw study: results/llm8_full_study/.']);
+  notes(s,['Close with the distinction between training optimization and future-release prediction.','The comparison command prints progress and applies the preset preference automatically. For actual human entry, use python -m experiments.human_preference_demo. One seed is illustrative, not statistical inference.','Invite questions about the binary representation, objective equations, why NSGA-II suits a Pareto landscape, and what the cached LLM prompt could and could not see.'],['Reproduction guide: README.md.','Corrected raw study: results/llm8_corrected_20261210/.']);
 }
 
 await fs.mkdir(STAGE,{recursive:true}); await fs.mkdir(OUT,{recursive:true});
@@ -257,6 +257,6 @@ const validation=await finalizePresentation({
     '--approved-heading-slide','1','--approved-heading-slide','2','--approved-heading-slide','3','--approved-heading-slide','4','--approved-heading-slide','5','--approved-heading-slide','6','--approved-heading-slide','7','--approved-heading-slide','8','--approved-heading-slide','9',
     '--require-native-table-slide','5','--require-native-table-slide','7','--require-native-table-slide','8'],
   fontPolicy:{basis:'design',families:[FONT],scriptFonts:{symbol:'Arial'}},verifyArtifactToolImport:true,
-  receiptPath:path.join(STAGE,'validation_cleaned_v2.json'),
+  receiptPath:path.join(STAGE,'validation_corrected.json'),
 });
 console.log(JSON.stringify({font:FONT,slides:ppt.slides.items.length,final:FINAL,pdf:path.join(OUT,'VP8_SBSE_Final_Presentation_2026.pdf'),validation},null,2));
