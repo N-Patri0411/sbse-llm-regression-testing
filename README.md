@@ -20,13 +20,13 @@ The raw archive contains 2,340 JSON records under `runs/`. Extract it before ana
 
 ## Setup
 
-The exact pinned requirements were verified on **Python 3.14.2 on Windows**. They do not install on the tested Python 3.10 environment. Python's built-in `unittest` runs the included targeted checks; pytest is not required.
+The exact pinned requirements were verified on **Python 3.14.2 on Windows**. They do not install on the tested Python 3.10 environment. Pytest is included for the complete test suite.
 
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 $env:PYTHONUTF8 = '1'
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
 The UTF-8 setting avoids Windows console encoding problems. `.env` is ignored; cached LLM runs require no API key. Never commit credentials.
