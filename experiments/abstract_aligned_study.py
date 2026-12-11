@@ -76,7 +76,9 @@ def preference_profile(instance,profile):
 def utility(point,preference):
     cap=float(preference['max_cost']); cost=float(point['cost'])
     if cost>cap: return None
-    return (float(preference.get('coverage_weight',.5))*float(point['coverage'])
+    return (float(preference.get('recall_weight',0))*float(point.get('recall') or 0)
+            + float(preference.get('severity_weight',0))*float(point.get('severity_recall') or 0)
+            + float(preference.get('coverage_weight',.5))*float(point['coverage'])
             + float(preference.get('cost_weight',.5))*max(0.,1.-cost/cap))
 
 def choose_point(front,preference):

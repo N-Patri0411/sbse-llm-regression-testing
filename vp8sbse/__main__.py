@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -25,7 +26,15 @@ def review(front):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='VP8 regression test selection')
+    if len(sys.argv) > 1 and sys.argv[1] in ('feedback', 'study'):
+        command = sys.argv.pop(1)
+        if command == 'feedback':
+            from .preferences import main as entry
+        else:
+            from experiments.llm8_comparison import main as entry
+        return entry()
+    parser = argparse.ArgumentParser(description='VP8 regression test selection',
+        epilog='Submission workflow: python -m vp8sbse feedback --help; python -m vp8sbse study --help')
     sub = parser.add_subparsers(dest='command', required=True)
     audit = sub.add_parser('audit')
     audit.add_argument('--data', default=DATA)
