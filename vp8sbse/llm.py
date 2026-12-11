@@ -6,6 +6,71 @@ from pathlib import Path
 import numpy as np
 from dotenv import load_dotenv
 
+DEFAULT_MODEL = 'gpt-6-luna'
+
+
+def generate_study_pool(training, target_pair, output_path, model=None, client=None):
+    """Generate eight suites from historical measurements, never target outcomes."""
+    load_dotenv(Path(__file__).resolve().parents[1] / '.env')
+    model = model or os.environ.get('OPENAI_MODEL') or DEFAULT_MODEL
+    if client is None:
+        if not os.environ.get('OPENAI_API_KEY'):
+            raise RuntimeError('OPENAI_API_KEY is missing; set it in .env or the environment')
+        from openai import OpenAI
+        client = OpenAI()
+    changes = training.new_runtime / training.old_runtime - 1.0
+    candidates = [{'index': i, 'id': training.configuration_ids[i],
+                   'features': training.features[i].tolist(),
+                   'historical_change': round(float(changes[i]), 6),
+                   'historical_runtime': float(training.new_runtime[i])}
+                  for i in range(training.n)]
+    prompt = ('Choose exactly eight diverse nonempty VP8 regression test suites from the eligible '
+              'candidate indices below. Use only prior-transition evidence; the target outcomes are unknown. '
+              'Balance historical regressions, feature diversity, and execution cost. '
+              'Return JSON with a suites array, each item an array of distinct integer indices. '
+              f'Training transition: {training.pair}; target transition: {target_pair}. '
+              f'Feature names: {json.dumps(training.feature_names)}. Candidates: {json.dumps(candidates, separators=(",", ":"))}')
+    schema = {'type':'object','properties':{'suites':{'type':'array','items':
+              {'type':'array','items':{'type':'integer'}}}},'required':['suites'],'additionalProperties':False}
+    response = client.responses.create(model=model, input=prompt,
+        text={'format':{'type':'json_schema','name':'vp8_suites','strict':True,'schema':schema}})
+    raw = response.output_text
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        parsed = json.loads(raw)
+        suites = parsed.get('suites')
+        if set(parsed) != {'suites'} or not isinstance(suites, list) or len(suites) != 8:
+            raise ValueError('Live response must contain exactly eight suites')
+        seen = set()
+        ids = (1, 6, 11, 16, 21, 26, 31, 36)
+        records = []
+        for number, indices in zip(ids, suites):
+            if (not isinstance(indices, list) or not indices or
+                any(type(i) is not int or i < 0 or i >= training.n for i in indices) or
+                len(indices) != len(set(indices))):
+                raise ValueError(f'Invalid suite #{number}: indices must be distinct eligible integers')
+            key = tuple(sorted(indices))
+            if key in seen:
+                raise ValueError('Live response contains duplicate suites')
+            seen.add(key)
+            records.append({'suite_number':number, 'indices':list(key),
+                            'config_ids':[training.configuration_ids[i] for i in key],
+                            'profile':'live LLM suggestion'})
+    except (ValueError, TypeError, AttributeError) as exc:
+        diagnostic = path.with_suffix('.invalid.json')
+        diagnostic.write_text(json.dumps({'model':model, 'prompt':prompt, 'response':raw, 'error':str(exc)}), encoding='utf-8')
+        raise ValueError(f'Invalid LLM response saved to {diagnostic}: {exc}') from exc
+    record = {'target_pair':'__'.join(target_pair), 'training_pair':'__'.join(training.pair),
+              'candidate_count':training.n, 'model':model, 'response_model':response.model,
+              'prompt':prompt, 'response':raw, 'suites':records,
+              'prompt_context':'Prior transition features, relative runtime changes and runtimes; target outcomes excluded.',
+              'source':'live', 'usage':response.usage.model_dump() if getattr(response, 'usage', None) else None}
+    temporary = path.with_suffix('.json.tmp')
+    temporary.write_text(json.dumps(record, separators=(',', ':')), encoding='utf-8')
+    os.replace(temporary, path)
+    return record
+
 
 def generate_seeds(instance, output_path, model, random_seed=42, candidate_count=128):
     from openai import OpenAI

@@ -18,6 +18,8 @@ The primary contribution remains a student-designed NSGA-II formulation and its 
 
 NSGA-II is an elitist multi-objective genetic algorithm. It ranks candidate solutions by Pareto dominance and uses crowding distance to keep the front diverse [2]. Henard et al. use a genetic algorithm for product-line test generation, balancing pairwise coverage, number of products and test cost [3]. Kaltenecker et al. measured performance evolution in configurable systems, including VP8 [1]. Lange et al. study language models as evolutionary recombination operators on synthetic and neuroevolution tasks [4]; that is related to, but different from, the initialization studied here. Our contribution tests cached LLM suite initialization against ordinary and size-matched random starts for retrospective VP8 regression-suite selection; we do not claim these sources directly establish this specific initialization approach as novel.
 
+EvoSuite optimizes whole test suites for code coverage using evolutionary search [5]. EvoGPT combines LLM-generated unit tests and genetic optimization guided by mutation score [6]. Both address generated unit tests rather than selecting measured VP8 configurations across releases. Our comparison instead isolates initialization using the same evaluator and budget, and checks whether historical search quality transfers to held-out performance regressions. This is a scoped comparison rather than a claim that hybrid LLM-evolutionary testing is new.
+
 ## 3. Problem formulation
 
 ### Representation
@@ -51,6 +53,8 @@ Six methods are compared. Random search samples suites independently. Coverage-g
 The eight LLM suites are the first accepted proposal from each of eight cached prompt batches (suite IDs 1, 6, 11, 16, 21, 26, 31, 36). This provenance rule was applied without using target outcomes. Suite sizes range from 8 to 126 configurations. The cached gpt-5.6-luna prompts included all 2,256 eligible configurations and historical prior-transition runtime changes and regression labels. They excluded held-out target-release outcomes. The fixed response pools are reused across 30 seeds; therefore, 30 stochastic runs do not mean 30 different LLM responses.
 
 Every method receives 30 fixed seeds per target transition and the same 640-evaluation search budget. This yields 2,340 raw run records (6 × 13 × 30). Interactive preference is applied at evaluation 320. The automated proxy caps preferred cost at 10% of full-suite training cost and gives equal weights to coverage and cost savings; recall and severity weights are zero. This preference does not change the fitness function. It changes ranking among solutions at the same Pareto rank. It is a repeatable proxy, not a human-subject study or a language-model edit after review.
+
+The submission also provides optional live suite generation and LLM translation of engineer feedback into predefined profiles before a search. These are operational extensions added after the reported runs. The reported results use cached proposals and the fixed balanced profile, and do not evaluate the live model or natural-language translator.
 
 Search-front quality uses three-objective hypervolume only on the nine training transitions with qualifying regressions. We report held-out suite outcomes separately. For paired seeded-search comparisons, tests are paired by seed with Wilcoxon signed-rank tests; NSGA-II versus independent random and greedy runs uses Mann-Whitney U. Vargha-Delaney A12 reports probability that a randomly selected left-method run has a higher value (ties count half). Holm correction is applied across eligible transitions within each contrast and metric, and across all 54 front tests or all 220 held-out metric tests as a broader sensitivity check.
 
@@ -144,7 +148,7 @@ Each formal search uses the same 640 objective evaluations. The median search ti
 
 The most defensible conclusion is two-part. First, on the prior transition that supplies fitness labels, eight LLM seed suites measurably improve the Pareto front compared with both ordinary random initialization and a same-size random control. Second, that training advantage only sometimes transfers to regression recall on the next transition. The model is using historical experience, like an engineer, but recurring regressions are sparse and may not persist. Future prediction needs stronger prospective inputs, such as code changes or configuration-sensitive performance models.
 
-Internal validity is limited by the fixed cached response pools: independent search seeds estimate NSGA-II stochasticity conditional on the selected LLM responses, not model-response variability. Historical labels are available in the retrospective data and would need to be available at the equivalent point in a real release workflow. The 5% threshold may treat measurement noise as a regression; sensitivity to thresholds is reported in the earlier abstract-aligned study, not rerun in this 8+32 matrix. The matched random control equalizes suite size but does not reproduce the model's proposal distribution.
+Internal validity is limited by the fixed cached response pools: independent search seeds estimate NSGA-II stochasticity conditional on the selected LLM responses, not model-response variability. Historical labels are available in the retrospective data and would need to be available at the equivalent point in a real release workflow. The 5% threshold may treat measurement noise as a regression; threshold sensitivity was not evaluated in this 8+32 matrix. The matched random control equalizes suite size but does not reproduce the model's proposal distribution.
 
 Construct validity depends on three proxies. Feature-pair coverage measures breadth but is not fault coverage. Summed measured runtime is a proxy for execution cost, not full build and test wall time. The balanced preference profile is a fixed rule that represents one expressed tradeoff, not evidence from a study with multiple human engineers. Hypervolume depends on a fixed objective normalization and reference point; all front comparisons here use the same transition and reference within each contrast.
 
@@ -169,3 +173,7 @@ The corrected raw data is one JSON record per method, transition and seed in `re
 [3] C. Henard, M. Papadakis, G. Perrouin, J. Klein, and Y. Le Traon, "Multi-objective test generation for software product lines," *Proceedings of the 17th International Software Product Line Conference*, 2013. https://orbilu.uni.lu/bitstream/10993/9918/1/p62-henard.pdf
 
 [4] R. T. Lange, Y. Tian, and Y. Tang, "Large Language Models As Evolution Strategies," arXiv:2402.18381, 2024.
+
+[5] G. Fraser and A. Arcuri, "Evolutionary Generation of Whole Test Suites," 2011. https://www.st.cs.uni-saarland.de/publications/files/fraser-qsic-2011.pdf
+
+[6] L. Broide and R. Stern, "EvoGPT: Enhancing Test Suite Robustness via LLM-Based Generation and Genetic Optimization," arXiv:2505.12424, 2025. https://arxiv.org/abs/2505.12424

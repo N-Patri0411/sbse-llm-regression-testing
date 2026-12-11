@@ -1,4 +1,0 @@
-instance,threshold,cost_upper_bound,source
-v0.9.1__v0.9.2,0.05,172830540.6,instance bound
-v1.2.0__v1.3.0,0.05,80298913.4,instance bound
-v1.3.0__v1.4.0,0.05,64702861.2,instance bound

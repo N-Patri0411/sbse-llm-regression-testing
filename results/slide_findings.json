@@ -1,6 +1,0 @@
-{
-  "convergence": "v0.9.1 to v0.9.2\n5% threshold\n120 evaluations\n\n30 stochastic runs\n1 greedy run",
-  "convergence_notes": "Median hypervolume by evaluations. All methods use a 120-evaluation budget. Greedy runs once and does not finish its first full scan. Source: results/combined_analysis.",
-  "comparison": "Median hypervolume\nRandom 0.596\nNSGA-II 0.615\nSeeded 0.615\nInteractive 0.588\nGreedy 0.028\n\nInteractive vs seeded\nA12 0.401\nHolm p 0.763",
-  "comparison_notes": "For this release pair at 5% threshold, NSGA-II vs seeded A12 = 0.557, Holm-adjusted p = 1.0. Interactive vs seeded A12 = 0.401, Holm-adjusted p = 0.763. The two tuning pairs include this instance. One LLM seed response is reused across runs. Source: results/combined_analysis/comparisons.csv and run_metrics.csv."
-}

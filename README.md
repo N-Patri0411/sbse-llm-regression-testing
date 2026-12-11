@@ -1,26 +1,10 @@
-# VP8 regression-test suite selection
+# VP8 regression-test selection with NSGA-II
 
-This repository compares NSGA-II, random and greedy baselines, eight cached LLM-generated initial suites, a size-matched random control, and a preference-guided variant. It uses a binary VP8 suite representation and maximizes historical detection and feature-value-pair coverage while minimizing execution cost.
+This repository selects a VP8 encoder test suite after a release. It compares random search, a coverage-greedy baseline, standard NSGA-II, LLM-seeded NSGA-II, a size-matched random control, and preference-guided LLM-seeded NSGA-II. Each suite is a binary choice over eligible configurations. Search maximizes historical regression detection and feature-value-pair coverage while minimizing measured execution cost.
 
-## Correction and verified findings
+## Quick start
 
-An index-versus-mask error affected the earlier selected-suite held-out metrics and IDs. The corrected runner, targeted tests, 2,340-run rerun, independent audit, and affected artifacts are described in [the correction note](report/HELDOUT_CORRECTION.md). The older local `results/llm8_full_study` records are superseded. All 2,340 corrected training hypervolumes reproduce the older records.
-
-For the nine eligible training transitions, NSGA-II beats random and greedy on training hypervolume, and LLM8 beats both standard NSGA-II and size-matched random8, with global Holm correction. Held-out recall does not show a globally significant LLM8-versus-standard or LLM8-versus-matched difference. The preference changed 386 of 390 paired final suites. It yielded within-family significant held-out coverage differences on 9 transitions, recall differences on 0, and cost differences on 1; see the tables for direction. Results are retrospective, conditional on fixed cached LLM proposals, and do not establish end-to-end speedup. Worker batches ran concurrently, so measured wall times can be affected by contention.
-
-## Submission files
-
-- [Final report PDF](report/VP8_Final_Report.pdf) and [source](report/report_final.md)
-- [Corrected presentation PPTX](report/VP8_SBSE_Corrected_Presentation.pptx) and [PDF preview](report/VP8_SBSE_Corrected_Presentation.pdf)
-- [Presenter guide](report/presenter_guide.md) and [crash course PDF](report/VP8_SBSE_Presentation_Crash_Course.pdf)
-- [Corrected raw-run archive and analysis](results/llm8_corrected_20261210/)
-- [Data correction note](report/HELDOUT_CORRECTION.md)
-
-The raw archive contains 2,340 JSON records under `runs/`. Extract it before analysis; the archive remains the committed copy and extraction will not overwrite differing local records.
-
-## Setup
-
-The exact pinned requirements were verified on **Python 3.14.2 on Windows**. They do not install on the tested Python 3.10 environment. Pytest is included for the complete test suite.
+The pinned environment has been verified on **Python 3.14.2 on Windows**. The pinned versions did not install in the Python 3.10 environment tested earlier. Python 3.14 is the supported setup for the submitted environment.
 
 ```powershell
 py -3.14 -m venv .venv
@@ -29,45 +13,184 @@ $env:PYTHONUTF8 = '1'
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-The UTF-8 setting avoids Windows console encoding problems. `.env` is ignored; cached LLM runs require no API key. Never commit credentials.
+In a POSIX shell use `python3.14 -m venv .venv`, `source .venv/bin/activate`, `pip install -r requirements.txt`, and `python -m pytest -q`. The Windows UTF-8 setting prevents console encoding errors. Run commands from the repository root. The commands below use `python`; on Windows either activate `.venv` with `.\.venv\Scripts\Activate.ps1` first or replace `python` with `.\.venv\Scripts\python.exe`.
 
-## Restore and verify the corrected study
+**Run offline with the committed LLM responses:**
 
-```powershell
-.\.venv\Scripts\python.exe -m experiments.extract_corrected_runs
-.\.venv\Scripts\python.exe -m experiments.verify_corrected_study results/llm8_corrected_20261210
-.\.venv\Scripts\python.exe -m experiments.llm8_comparison --output results/llm8_corrected_20261210 --analyze-only
-.\.venv\Scripts\python.exe -m experiments.verify_statistics results/llm8_corrected_20261210
-.\.venv\Scripts\python.exe report/build_llm8_final.py
-.\.venv\Scripts\python.exe report/build_report.py
+```sh
+python -m vp8sbse study --seed-source cached --preference default --output results/my_cached_run --max-transitions 1 --seeds 1 --budget 640 --verbose
 ```
 
-Analysis and report builders overwrite the corresponding generated tables, figure, report source, and PDF. The extraction command checks existing records and refuses to overwrite different files. The slide builder uses the bundled Artifact Tool paths configured in `report/deck/build_llm8_deck.mjs` and writes a separate validated output in `report/deck/output/`; copy that output to the submission filename after inspection. It is tied to the configured Windows runtime and is not required to use the included PPTX.
+This is a small demonstration, not the 30-run statistical study. Cached mode needs no API key. The formal study used the balanced preference, eight cached suites plus 32 random suites, 30 search seeds per method and transition, and 640 evaluations per run.
 
-## Live demonstrations
+## Configure the OpenAI API
 
-Run the corrected three-method comparison on one transition and one seed. `--overwrite` recomputes existing records in that output directory:
-
-```powershell
-.\.venv\Scripts\python.exe -m experiments.llm8_comparison --output results/live_demo --methods nsga2 llm8_nsga2 interactive_llm8_nsga2 --seeds 1 --budget 640 --max-transitions 1 --verbose --overwrite
-```
-
-This comparison uses an automated preference at evaluation 320. For an actual interactive review, show the representative historical-front candidates, select a priority and cost cap, and continue the search:
+Copy `.env.example` to `.env` in the repository root. On PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m experiments.human_preference_demo --output results/live_demo/human.json
+Copy-Item .env.example .env
 ```
 
-The human example is illustrative, not a human-subject experiment. The output JSON is overwritten if the same path is reused. Both commands use cached LLM suites.
+Edit `.env` locally:
 
-## Reproduce and change experiments
-
-```powershell
-.\.venv\Scripts\python.exe -m experiments.llm8_comparison --output results/my_reproduction --seeds 30 --budget 640
+```dotenv
+OPENAI_API_KEY=put_your_key_here
+OPENAI_MODEL=gpt-6-luna
+# OPENAI_BASE_URL=https://your-compatible-endpoint/v1
 ```
 
-Change `--seeds`, `--budget`, `--methods`, or `--only-targets v1.6.1__v1.7.0` for a smaller run. The seeds start at 201. Existing run records are skipped unless `--overwrite` is supplied, which replaces the selected runs. A fresh output directory avoids mixing configurations. The formal results use 13 chronological targets, six methods, 30 fixed search seeds, and 640 evaluations including initialization. LLM responses are fixed across runs, not regenerated 30 times.
+`gpt-6-luna` is the default if `OPENAI_MODEL` is omitted. Set `OPENAI_MODEL` or pass `--model MODEL_ID` to use another model available to the account. `OPENAI_BASE_URL` is optional for an OpenAI-compatible endpoint. The OpenAI SDK reads these environment variables; variables already set in the shell take precedence over `.env`. Account access, model availability, network access and billing depend on the API provider. Live calls can incur charges; see [OpenAI API pricing](https://platform.openai.com/pricing/). Never put a real key in `.env.example`, source code, an issue, or a committed log. `.env` is ignored by Git.
 
-The exploratory tuning grid is in `experiments/run_tuning.py` and `results/tuning/selection.json` (population sizes 10, 20, 40; mutation rates 0.0002, 0.0004, 0.0008). It used two pairs, three seeds, and 120 evaluations; its overlap with the study is a limitation.
+## 1. Translate engineer feedback before the search
 
-Front comparisons use Mann-Whitney U for NSGA-II versus random/greedy and paired Wilcoxon for the specified paired NSGA variants. The held-out table follows the same distinction. Holm correction is applied by family and globally; A12 reports probability of a greater left value, with half credit for ties. See the corrected CSV tables for values and direction.
+```sh
+python -m vp8sbse feedback --feedback "Balance configuration coverage and testing cost"
+```
+
+This sends the feedback to the configured model and asks it to select one **predefined profile**. It writes `results/runtime/preference.json`, atomically replacing the previous profile only after a valid response. A failed API call or invalid response leaves the previous preference intact. The feedback, prompt, response, selected profile and model identifier are saved locally; do not include secrets in the feedback. This command runs separately, before the search. The LLM does not alter the fitness equations.
+
+| Profile | Recall | Severity | Coverage | Cost saving | Training cost target |
+|---|---:|---:|---:|---:|---:|
+| balanced (default) | 0 | 0 | 0.5 | 0.5 | 10% of full suite |
+| detection | 0.5 | 0.5 | 0 | 0 | 10% of full suite |
+| coverage | 0 | 0 | 1 | 0 | 10% of full suite |
+| cost | 0 | 0 | 0 | 1 | 10% of full suite |
+
+The model selects a profile name; it does not invent weights or change the target. Inspect the saved JSON to confirm the interpretation. Run the feedback command again to replace it. If no saved profile exists, the study runner uses the built-in **balanced** profile without an API call. To ignore any saved feedback and force the historical study profile, use `--preference default`. To use a specific saved profile file, use `--preference-file path/to/profile.json`. A missing explicit file is an error.
+
+The profile influences the final training-front suite choice for all methods and, for `interactive_llm8_nsga2`, survivor preference after half the evaluation budget. The fixed cost target is not a guarantee that every final choice meets the target: if none on the front meets it, the cheapest suite is selected. A detection profile changes the selection priorities; it does not prove higher held-out recall.
+
+## 2. Run with cached or live LLM suites
+
+### Cached responses: offline and reproducible
+
+```sh
+python -m vp8sbse study --seed-source cached --preference default --output results/reproduction --seeds 30 --budget 640 --verbose
+```
+
+For each target transition, the runner reads `results/llm_population_study/llm_pools/<target>.json`. The study selects suite IDs 1, 6, 11, 16, 21, 26, 31 and 36, the first accepted proposal from each of eight historical prompt batches. These pools were produced with `gpt-5.6-luna`; the new default model does not alter them. They include the recorded prompts, responses and historical context, and exclude target outcomes. The same pool is reused across the 30 search seeds. Cached mode reproduces the initialization used in the submitted analysis and makes no LLM request.
+
+### Live responses: requires an API key
+
+```sh
+python -m vp8sbse study --seed-source live --output results/my_live_run --max-transitions 1 --seeds 1 --budget 640 --verbose
+```
+
+For each selected target, the configured model receives the eligible configuration IDs, feature values, prior-transition runtimes and relative changes, plus release names. The later target measurements and regression labels are excluded from the prompt. The model returns eight candidate suites in one response. The code checks that the response contains exactly eight nonempty, distinct suites containing unique valid integer indices before search begins. It saves each validated prompt, response, requested and returned model, token usage when available, and suite IDs under `results/my_live_run/llm_inputs/`. An invalid response is saved as `*.invalid.json` and reported as an error; an API failure stops the run. There is no silent switch to random suites or cached responses. Review the prompt and data-sharing policy before using another provider.
+
+A live pool already present in the output directory is reused unless `--overwrite` is supplied. `--overwrite` requests a fresh pool and replaces selected run records; use a new output directory to preserve earlier runs. Live generation uses one eight-suite response per target, while the submitted cached study selected one suite from each of eight separate batches. The workflows are therefore comparable in interface, but a fresh live run is not an exact reproduction of the published cached experiment. Search seeds vary optimizer randomness, not LLM response randomness; repeat live generation in separate output folders to study model variability.
+
+### Common controls
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--seed-source cached` / `live` | Use archived pools or request new suites | cached |
+| `--preference saved` / `default` | Use latest translated profile if present or force balanced | saved |
+| `--preference-file FILE` | Use one explicit translated preference JSON | local latest or balanced |
+| `--only-targets v1.6.1__v1.7.0` | Restrict target transitions | all 13 |
+| `--max-transitions N` | Run the first N chronological targets | all |
+| `--methods METHOD ...` | Choose one or more methods listed below | all six |
+| `--seeds N` | Number of search seeds, numbered 201 onward | 30 |
+| `--budget N` | Fitness evaluations per run, including initialization | 640 |
+| `--population N` | NSGA-II population size; at least 8 | 40 |
+| `--mutation-rate P` | Per-bit mutation probability in [0, 1] | 0.0004 |
+| `--threshold P` | Relative slowdown required for a regression | 0.05 |
+| `--model MODEL_ID` | Override the live LLM model | `.env` or gpt-6-luna |
+| `--verbose` | Print progress every population-sized batch | off |
+| `--overwrite` | Replace selected records and, in live mode, regenerate pools | off |
+| `--analyze-only` | Recompute tables from existing records, without running search | off |
+
+Method names: `random_search`, `coverage_greedy`, `nsga2`, `llm8_nsga2`, `interactive_llm8_nsga2`, `matched_random8_nsga2`. The preference-guided method needs a budget of at least twice the population size so the halfway review occurs after initialization. All methods within a comparison must use the same budget, eligible configurations and thresholds. `--threshold` changes evaluation labels; archived LLM suggestions still reflect the historical context and threshold at which they were generated. `--only-targets` expects adjacent target transition IDs, not individual release names.
+
+Existing run files are skipped only when their recorded source, preference, pool hash, budget, population, mutation and threshold match the requested settings. Otherwise the runner stops; use a new folder or explicitly pass `--overwrite`. Rerunning with `--overwrite` replaces data in that folder. Set `--preference default` for formal reproduction even if you previously saved another preference.
+
+## 3. Inspect logs and results
+
+The study runner prints evaluations, training-front size and training hypervolume with `--verbose`. After each run it prints held-out R (recall), Q (feature-pair coverage), C (target runtime fraction), and local search time. Target R/Q/C are calculated for the selected suite after selection, not used as future labels during the search. Training HV is a multi-objective front metric, not recall or an accuracy percentage. R is undefined when the target has no qualifying regressions.
+
+Each output folder contains:
+
+| Path | Contents |
+|---|---|
+| `runs/<target>_<method>_s<seed>.json` | One raw run: seed, budget, historical metrics, convergence history, selected IDs, held-out scores, preference and pool metadata. |
+| `design.json`, `run_manifest.json` | Experiment configuration and recorded run counts. |
+| `summary_long.csv`, `llm_wins_table.csv` | Per-transition medians and method comparisons. |
+| `front_quality_summary.csv`, `front_quality_tests.csv` | Training-front hypervolume summaries and significance/effect results. |
+| `paired_tests.csv` | Held-out recall, severity, coverage and cost comparisons. |
+| `llm_inputs/` | Validated live prompts and responses, when live mode is used. |
+
+Generated folders under `results/` are ignored by Git except the explicitly retained submission evidence. Output may contain engineer feedback or prompts; inspect before sharing. The default saved preference and live output are local and are not committed automatically.
+
+## Reproduce the corrected final results
+
+The submitted historical study contains 2,340 raw JSON records: 13 target transitions x 6 methods x 30 search seeds. To keep the checkout small they are stored unmodified in `results/llm8_corrected_20261210/raw_runs.zip`. Extract and verify:
+
+```sh
+python -m experiments.extract_corrected_runs
+python -m experiments.verify_corrected_study results/llm8_corrected_20261210
+python -m vp8sbse study --output results/llm8_corrected_20261210 --analyze-only
+python -m experiments.verify_statistics results/llm8_corrected_20261210
+python report/build_llm8_final.py
+python report/build_report.py
+```
+
+Extraction checks existing files and refuses to overwrite a differing record. Analysis overwrites the generated CSV tables and manifest; report builders overwrite the report source, figure and PDF. The verification script checks all expected targets, seeds, evaluation counts, LLM cache metadata and selected-suite held-out calculations. The statistics verifier recomputes 54 training-front and 220 held-out tests, A12 and Holm corrections from raw records. `--legacy results/llm8_full_study` additionally compares training hypervolume against the old local records if those records exist.
+
+To reproduce searches rather than just analysis, use a fresh folder and the exact balanced cached configuration:
+
+```sh
+python -m vp8sbse study --seed-source cached --preference default --output results/full_reproduction --seeds 30 --budget 640 --population 40 --mutation-rate 0.0004 --threshold 0.05
+```
+
+A full run executes 2,340 searches and may take several minutes. The random seeds and fixed cached responses make search results reproducible; wall-clock times vary by machine. Formal result timings also reflect concurrent worker batches and exclude LLM generation time.
+
+## Live human review
+
+```sh
+python -m experiments.human_preference_demo --output results/live_demo/human.json
+```
+
+This separate demonstration uses cached suites, prints representative historical Pareto candidates at evaluation 320, asks a person for a priority and cost cap, then continues to 640 evaluations. The JSON output is overwritten if its path exists. It is one illustrative human interaction, not a human-subject study and not the automated profile experiment. For automated comparison with progress, use the quick-start command; append `--overwrite` only if its output should be replaced.
+
+## Research design and interpretation
+
+The VP8 source has 15 releases and 14 adjacent transitions. The first transition supplies historical context, leaving 13 next-transition targets. Configurations affected by the documented `rtQuality=1` and `twoPass=1` discrepancy are excluded consistently; 2,256 configurations remain. Each solution is a nonempty binary vector over those configurations, giving 2^2256 - 1 possible suites.
+
+A configuration qualifies as a regression when `(new runtime / old runtime) - 1 > 0.05`. Detection D is the mean of regression recall and severity-weighted recall. Q is the fraction of observed eligible pairs of feature values represented by the suite. C is the sum of selected later-release runtimes. NSGA-II maximizes D and Q and minimizes C using non-dominated rank, crowding distance, tournament selection, uniform crossover, bit-flip mutation and elitist survival. When no regressions exist, recall is undefined and coverage and cost drive that transition. During the retrospective evaluation the search uses the immediately previous transition, then a suite selected on that historical front is evaluated against the later target.
+
+The exploratory tuning grid in `experiments/run_tuning.py` used population sizes 10, 20 and 40 and mutation rates 0.0002, 0.0004 and 0.0008, on two training pairs, three seeds and 120 evaluations. `results/tuning/selection.json` records the selected population of 40 and mutation rate of 0.0004. The original tuning raw records and batch manifests are retained in `results/tuning_evidence.tar.gz`; the script and nine `experiments/tune_*.json` files specify the configurations. Tuning includes a pair used in the broader study, which is a limitation.
+
+The front comparisons use Mann-Whitney U for NSGA-II against random and greedy, and paired Wilcoxon for the relevant seeded comparisons. The held-out table uses the same distinction. Holm correction is reported within each comparison/metric family and across the 54 front or 220 held-out tests. Vargha-Delaney A12 estimates the probability that a left-method value exceeds a right-method value, giving ties half credit; lower cost is better, so interpret direction accordingly. A two-sided significant difference does not automatically favor the method on the left.
+
+## Verified findings and limitations
+
+- Standard NSGA-II exceeded random and greedy on training-front hypervolume across nine eligible three-objective transitions, after global Holm correction.
+- LLM8 exceeded standard NSGA-II and the size-matched random8 control on training-front hypervolume across those nine transitions, after global correction. All 2,340 corrected training HV values matched the previous records.
+- Held-out recall was generally low and mixed. No LLM8-versus-standard or LLM8-versus-matched recall comparison survived the broad global correction across 220 held-out tests.
+- The balanced preference changed 386/390 paired final suite choices. Within-family adjusted differences occurred on 0 recall, 9 coverage and 1 cost transitions; consult `paired_tests.csv` for direction and global correction.
+- The historical LLM pools are fixed. Thirty search seeds are not 30 independent LLM responses. The automated preference proxy is not a human-subject study. The newly added live and natural-language workflows have not been evaluated in the formal matrix.
+- Runtime cost is a measured proxy, pair coverage is not fault coverage, and the later-transition measurements are retrospective. A better training Pareto front does not guarantee future regression recall or an end-to-end speedup.
+
+An earlier selected-suite index-versus-mask bug invalidated the old held-out results and preference-change count. It was corrected and the entire study rerun. See `report/HELDOUT_CORRECTION.md`; use only the corrected raw archive and tables. Superseded exploratory runs and scripts were removed from the current submission tree but remain in repository history and, where present, in the original local workspace.
+
+## Submission map
+
+```text
+.env.example                         API setup template (no key)
+vp8sbse/                             data, fitness, NSGA-II, LLM and preferences
+experiments/llm8_comparison.py       main cached/live study and statistics
+experiments/human_preference_demo.py  live midpoint human review
+experiments/verify_*.py              run and statistical audits
+experiments/run_tuning.py            tuning workflow
+results/llm_population_study/        13 historical LLM pools
+results/llm8_corrected_20261210/     final raw archive, CSVs, manifest, audit
+results/tuning_evidence.tar.gz       archived tuning raw logs and manifests
+data/VP8/                            dataset, feature model and provenance
+report/VP8_Final_Report.pdf          final report (7 pages)
+report/VP8_SBSE_Corrected_Presentation.pptx  final slides (10 pages)
+tests/                               regression and workflow tests
+```
+
+The presentation builder in `report/deck/` uses configured Windows Artifact Tool paths and writes a validated output separately; the included PPTX does not require that runtime. The full Git history includes older experimental outputs; use `git clone --depth 1 <repository-url>` for a smaller submission checkout without rewriting project history.
+
+See [the grading-criteria checklist](report/SUBMISSION_CHECKLIST.md) for the location of each required item and its remaining limitations.

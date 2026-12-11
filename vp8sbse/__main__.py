@@ -2,12 +2,13 @@
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
 from .data import audit_dataset, available_pairs, load_instance
 from .fitness import Fitness
-from .llm import generate_seeds, load_seeds
+from .llm import DEFAULT_MODEL, generate_seeds, load_seeds
 from .search import run_search
 
 DATA = 'data/VP8'
@@ -25,7 +26,15 @@ def review(front):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='VP8 regression test selection')
+    if len(sys.argv) > 1 and sys.argv[1] in ('feedback', 'study'):
+        command = sys.argv.pop(1)
+        if command == 'feedback':
+            from .preferences import main as entry
+        else:
+            from experiments.llm8_comparison import main as entry
+        return entry()
+    parser = argparse.ArgumentParser(description='VP8 regression test selection',
+        epilog='Submission workflow: python -m vp8sbse feedback --help; python -m vp8sbse study --help')
     sub = parser.add_subparsers(dest='command', required=True)
     audit = sub.add_parser('audit')
     audit.add_argument('--data', default=DATA)
@@ -68,9 +77,7 @@ def main():
         instance = load_instance(args.data, args.old, args.new, args.threshold)
         if args.command == 'seed':
             load_dotenv()
-            model = args.model or os.environ.get('OPENAI_MODEL')
-            if not model:
-                parser.error('Set OPENAI_MODEL or pass --model')
+            model = args.model or os.environ.get('OPENAI_MODEL') or DEFAULT_MODEL
             result = generate_seeds(instance, args.output, model, args.random_seed)
             print(f"Saved {len(result['accepted_suites'])} validated suites to {args.output}")
             return

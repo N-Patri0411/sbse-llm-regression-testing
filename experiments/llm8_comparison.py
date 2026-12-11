@@ -1,15 +1,9 @@
-"""Thirteen-transition study: 8 historical LLM suites + 32 random, NSGA-II controls.
-
-The LLM pool is fixed and cached. We choose the first valid proposal from each
-of eight independent prompt batches (suite IDs 1, 6, 11, 16, 21, 26, 31, 36)
-without inspecting target-release outcomes. Each method receives the same
-640 objective-call budget. Interactive preference is revealed at evaluation
-320 and changes NSGA-II survivor preference only; it does not alter fitness.
-"""
+"""Run or analyze the VP8 comparison using cached or live LLM starting suites."""
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import random
@@ -28,6 +22,8 @@ from vp8sbse.analysis import hypervolume
 from vp8sbse.data import available_pairs, load_instance
 from vp8sbse.fitness import Fitness
 from vp8sbse.search import _random_suite, run_search
+from vp8sbse.preferences import PROFILES, get_profile
+from vp8sbse.llm import generate_study_pool
 
 ROOT = Path(__file__).resolve().parents[1]
 POOL_DIR = ROOT / 'results/llm_population_study/llm_pools'
@@ -37,8 +33,7 @@ METHODS = ('random_search', 'coverage_greedy', 'nsga2', 'llm8_nsga2',
            'interactive_llm8_nsga2', 'matched_random8_nsga2')
 SEEDS = list(range(201, 231))
 POPULATION, BUDGET, MUTATION, THRESHOLD = 40, 640, .0004, .05
-PREFERENCE = {'max_cost_fraction': .1, 'recall_weight': 0., 'severity_weight': 0.,
-              'coverage_weight': .5, 'cost_weight': .5}
+PREFERENCE = dict(PROFILES['balanced'])
 
 
 def load_llm_suites(path: Path, target_pair, training, target):
@@ -59,8 +54,10 @@ def load_llm_suites(path: Path, target_pair, training, target):
         if record is None:
             raise ValueError(f'Missing cached suite {suite_number} in {path}')
         indices = record['indices']
-        if len(indices) != len(set(indices)) or any(type(i) is not int or not 0 <= i < training.n for i in indices):
+        if not indices or len(indices) != len(set(indices)) or any(type(i) is not int or not 0 <= i < training.n for i in indices):
             raise ValueError(f'Invalid indices in cached suite {suite_number}: {path}')
+        if 'config_ids' in record and record['config_ids'] != [training.configuration_ids[i] for i in indices]:
+            raise ValueError(f'Configuration IDs do not match indices in suite {suite_number}: {path}')
         bits = [0] * training.n
         for i in indices:
             bits[i] = 1
@@ -74,10 +71,11 @@ def volume(front, full_cost):
                         for p in front])
 
 
-def run_one(method, seed, training, target, llm, pref, budget, verbose=False):
+def run_one(method, seed, training, target, llm, pref, budget, verbose=False,
+            population_size=POPULATION, mutation_rate=MUTATION):
     n = training.n
     rng_common = random.Random(f'common|{pair_id(target.pair)}|{seed}')
-    common = [_random_suite(n, rng_common) for _ in range(POPULATION)]
+    common = [_random_suite(n, rng_common) for _ in range(population_size)]
     llm_bits = [s['bits'] for s in llm]
     rng_matched = random.Random(f'matched|{pair_id(target.pair)}|{seed}')
     # Match the LLM seeds' cardinalities, but draw from the full eligible
@@ -127,8 +125,8 @@ def run_one(method, seed, training, target, llm, pref, budget, verbose=False):
 
     started = time.perf_counter()
     search = run_search('interactive' if method == 'interactive_llm8_nsga2' else method_key,
-                        objective, n, budget, int(seed), population_size=POPULATION,
-                        mutation_rate=MUTATION, initial_population=initial.get(method),
+                        objective, n, budget, int(seed), population_size=population_size,
+                        mutation_rate=mutation_rate, initial_population=initial.get(method),
                         preference=active_preference, review=review,
                         on_evaluation=capture_llm_initial,
                         progress=progress if verbose else None)
@@ -148,8 +146,8 @@ def run_one(method, seed, training, target, llm, pref, budget, verbose=False):
     rec = {
         'instance': pair_id(target.pair), 'training_pair': pair_id(training.pair),
         'method': method, 'seed': int(seed), 'evaluations': search['evaluations'],
-        'budget': int(budget), 'population_size': POPULATION, 'mutation_rate': MUTATION,
-        'threshold': THRESHOLD, 'search_seconds': elapsed,
+        'budget': int(budget), 'population_size': population_size, 'mutation_rate': mutation_rate,
+        'threshold': getattr(training, 'regression_threshold', THRESHOLD), 'search_seconds': elapsed,
         'training_regressions': objective.regression_count, 'heldout_regressions': test.regression_count,
         'final_front_hv': volume(search['front'], full_cost), 'final_front_size': len(search['front']),
         'selected_train': {k: chosen.get(k) for k in ('detection_score','recall','severity_recall','coverage','cost')},
@@ -357,13 +355,30 @@ def main():
     ap.add_argument('--methods',nargs='+',choices=METHODS,default=list(METHODS))
     ap.add_argument('--seeds',type=int,default=30,help='Number of stochastic seeds, starting at 201')
     ap.add_argument('--budget',type=int,default=BUDGET)
+    ap.add_argument('--population',type=int,default=POPULATION)
+    ap.add_argument('--mutation-rate',type=float,default=MUTATION)
+    ap.add_argument('--threshold',type=float,default=THRESHOLD)
+    ap.add_argument('--seed-source',choices=('cached','live'),default='cached',help='Use committed study suites or request new suites from the LLM')
+    ap.add_argument('--model',help='Live model override; defaults to OPENAI_MODEL or gpt-6-luna')
+    ap.add_argument('--preference',choices=('saved','default'),default='saved',help='Use the latest translated profile if present, or the balanced study default')
+    ap.add_argument('--preference-file',type=Path,help='Read a translated preference profile from this JSON file')
     ap.add_argument('--verbose',action='store_true')
     ap.add_argument('--analyze-only',action='store_true')
     ap.add_argument('--overwrite',action='store_true',help='Recompute and replace records for the selected methods/seeds/transitions')
     args=ap.parse_args()
+    if args.seeds < 1 or args.population < 8 or args.budget < args.population or not 0 <= args.mutation_rate <= 1 or args.threshold < 0:
+        ap.error('Use seeds >= 1, population >= 8, budget >= population, mutation in [0,1], and threshold >= 0')
+    if 'interactive_llm8_nsga2' in args.methods and args.budget < 2 * args.population:
+        ap.error('Preference-guided search requires budget >= 2 * population so review occurs after initialization')
     out=args.output if args.output.is_absolute() else ROOT/args.output
     run_dir=out/'runs'; run_dir.mkdir(parents=True,exist_ok=True)
     if not args.analyze_only:
+        if args.preference == 'default' and args.preference_file:
+            ap.error('--preference-file cannot be combined with --preference default')
+        if args.preference_file and not args.preference_file.is_file():
+            ap.error(f'Preference file does not exist: {args.preference_file}')
+        profile_name, profile = (('balanced', dict(PREFERENCE)) if args.preference == 'default'
+                                 else get_profile(args.preference_file) if args.preference_file else get_profile())
         all_pairs=available_pairs(DATA_DIR); transitions=list(zip(all_pairs,all_pairs[1:]))
         if args.only_targets:
             wanted = set(args.only_targets)
@@ -372,33 +387,66 @@ def main():
             if found != wanted:
                 ap.error(f'Unknown target pair IDs: {sorted(wanted - found)}')
         if args.max_transitions is not None: transitions=transitions[:args.max_transitions]
+        selected_targets = {pair_id(target) for _, target in transitions}
+        for existing_path in run_dir.glob('*.json'):
+            old = json.loads(existing_path.read_text(encoding='utf8'))
+            mismatched = (old.get('seed_source') != args.seed_source or old.get('preference_profile') != profile
+                          or old.get('budget') != args.budget or old.get('population_size') != args.population
+                          or old.get('mutation_rate') != args.mutation_rate or old.get('threshold') != args.threshold)
+            selected = (old.get('instance') in selected_targets and old.get('method') in args.methods
+                        and old.get('seed') in range(201, 201 + args.seeds))
+            if args.seed_source == 'live' and args.overwrite and old.get('instance') in selected_targets and not selected:
+                raise ValueError(f'Regenerating the live pool would mix it with {existing_path}; use a new output folder')
+            if mismatched and not (args.overwrite and selected):
+                raise ValueError(f'{existing_path} has different or unknown settings; use a new output folder')
         run_count=0
-        manifest={'study':'cached full-candidate LLM 8+32 population comparison',
-          'selection_rule':f'first proposal from each batch, suite numbers {LLM_SUITE_IDS}; no target outcomes used',
-          'pool_context':'2,256 candidate configurations, prior transition runtime changes and regression labels; held-out outcomes excluded',
+        manifest={'study':f'{args.seed_source} LLM initialization and NSGA-II comparison',
+          'selection_rule':(f'first proposal from each cached batch, suite numbers {LLM_SUITE_IDS}; no target outcomes used'
+                            if args.seed_source == 'cached' else 'eight suites from one validated live response; no target outcomes used'),
+          'pool_context':('eligible configurations, prior-transition features, runtimes and relative changes; '
+                          'held-out outcomes excluded'),
           'matched_random_control':'eight random suites sampled from the full eligible configuration universe, each exactly matching its paired LLM suite size',
-          'methods':args.methods,'seeds':list(range(201,201+args.seeds)),'population_size':POPULATION,
+          'methods':args.methods,'seeds':list(range(201,201+args.seeds)),'population_size':args.population,
           'evaluation_budget':args.budget,'evaluation_budget_includes_initial_population':True,
-          'midpoint_interactive_review':args.budget//2,'preference':PREFERENCE,'threshold':THRESHOLD,
+          'midpoint_interactive_review':args.budget//2,'preference':profile,'preference_name':profile_name,
+          'seed_source':args.seed_source,'threshold':args.threshold,'mutation_rate':args.mutation_rate,
           'limitations':'30 seeds are stochastic search runs conditional on the cached LLM response pool, not 30 independent model calls.'}
         (out/'design.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
         for train_pair,target_pair in transitions:
-            train_raw=filtered(load_instance(DATA_DIR,*train_pair,THRESHOLD))
-            target_raw=filtered(load_instance(DATA_DIR,*target_pair,THRESHOLD))
+            train_raw=filtered(load_instance(DATA_DIR,*train_pair,args.threshold))
+            target_raw=filtered(load_instance(DATA_DIR,*target_pair,args.threshold))
             train,target,drop_train,drop_target=common_genome(train_raw,target_raw)
-            pool_path=POOL_DIR/f'{pair_id(target_pair)}.json'
+            pool_path=(POOL_DIR/f'{pair_id(target_pair)}.json' if args.seed_source == 'cached'
+                       else out/'llm_inputs'/f'{pair_id(target_pair)}.json')
+            if args.seed_source == 'live' and (args.overwrite or not pool_path.exists()):
+                generate_study_pool(train, target_pair, pool_path, args.model)
             llm,pool=load_llm_suites(pool_path,target_pair,train,target)
+            pool_sha = hashlib.sha256(pool_path.read_bytes()).hexdigest()
+            if args.seed_source == 'live' and args.model and pool.get('model') != args.model:
+                raise ValueError(f'{pool_path} was generated with {pool.get("model")}; use a fresh output or --overwrite')
             print(f'{pair_id(target_pair)}: {train.n} configs; LLM suites {[s["size"] for s in llm]}',flush=True)
             for seed in range(201,201+args.seeds):
                 for method in args.methods:
                     name=f'{pair_id(target_pair)}_{method}_s{seed}.json'; path=run_dir/name
-                    if path.exists() and not args.overwrite: continue
+                    if path.exists() and not args.overwrite:
+                        existing = json.loads(path.read_text(encoding='utf8'))
+                        if (existing.get('seed_source') != args.seed_source or existing.get('preference_profile') != profile
+                            or existing.get('llm_pool_sha256') != pool_sha or existing.get('budget') != args.budget
+                            or existing.get('population_size') != args.population or existing.get('mutation_rate') != args.mutation_rate
+                            or existing.get('threshold') != args.threshold):
+                            raise ValueError(f'{path} uses different or unknown settings; choose a new output or pass --overwrite')
+                        continue
                     if args.max_runs is not None and run_count>=args.max_runs:
                         print(f'Pilot run cap reached at {run_count}; analyze completed runs.',flush=True)
                         rows=[json.loads(p.read_text(encoding='utf8')) for p in sorted(run_dir.glob('*.json'))]
                         analyze(rows,out); return
-                    record=run_one(method,seed,train,target,llm,PREFERENCE,args.budget,args.verbose)
-                    record.update(llm_pool_model=pool.get('model'),llm_pool_file=str(pool_path.relative_to(ROOT)),
+                    record=run_one(method,seed,train,target,llm,profile,args.budget,args.verbose,
+                                   population_size=args.population,mutation_rate=args.mutation_rate)
+                    try: pool_name=str(pool_path.relative_to(ROOT))
+                    except ValueError: pool_name=str(pool_path)
+                    record.update(llm_pool_model=pool.get('model'),llm_pool_file=pool_name,
+                                  seed_source=args.seed_source,preference_name=profile_name,preference_profile=profile,
+                                  llm_pool_sha256=pool_sha,
                                   llm_pool_candidate_count=pool.get('candidate_count'),
                                   excluded_to_transition_intersection={'training':drop_train,'target':drop_target},
                                   llm_prompt_context=pool.get('prompt_context'))
@@ -426,14 +474,16 @@ def main():
     else:
         design={'study':'cached full-candidate LLM 8+32 population comparison'}
     design.update({'methods':sorted({r['method'] for r in rows}),
-                   'seeds':sorted({r['seed'] for r in rows}),'population_size':POPULATION,
+                   'seeds':sorted({r['seed'] for r in rows}), 'population_sizes':sorted({r['population_size'] for r in rows}),
                    'evaluation_budgets':budgets,'evaluation_budget_includes_initial_population':True,
-                   'midpoint_interactive_review':sorted({r['budget']//2 for r in rows}),'threshold':THRESHOLD,
-                   'selection_rule':f'first proposal from each prompt batch, suite numbers {LLM_SUITE_IDS}; target outcomes unused',
-                   'pool_context':'2,256 candidates; historical prior-transition runtimes and regression labels; no held-out target outcomes',
+                   'midpoint_interactive_review':sorted({r['budget']//2 for r in rows}),
+                   'thresholds':sorted({r['threshold'] for r in rows}),
+                   'mutation_rates':sorted({r['mutation_rate'] for r in rows}),
+                   'selection_rule':design.get('selection_rule', f'first proposal from each cached batch, suite numbers {LLM_SUITE_IDS}; no target outcomes used'),
+                   'pool_context':design.get('pool_context', 'historical prior-transition data; no held-out target outcomes'),
                    'matched_random_control':'eight random suites sampled from the full eligible configuration universe, each exactly matching its paired LLM suite size',
-                   'preference':PREFERENCE,
-                   'limitations':'30 seeds quantify stochastic search conditional on a fixed cached LLM pool; they are not 30 independent LLM responses.'})
+                   'preference':design.get('preference', PREFERENCE),
+                   'limitations':'Search seeds measure stochasticity conditional on the LLM pool; they are not independent LLM responses.'})
     design_path.write_text(json.dumps(design,indent=2),encoding='utf8')
     print(f'Analyzed {len(rows)} raw runs across {len(wins)} transitions; results: {out}',flush=True)
 

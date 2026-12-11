@@ -5,6 +5,41 @@ __pycache__/
 *.pyc
 
 .presentation-build/
+.presentation-validate/
+
+# Superseded exploratory scripts are retained locally and in Git history.
+experiments/abstract_aligned_main.json
+experiments/abstract_aligned_sensitivity.json
+experiments/analyze_all.py
+experiments/analyze_prospective.py
+experiments/budget_*.json
+experiments/budget_study.py
+experiments/build_llm_pools_from_seeds.py
+experiments/export_final_numbers.py
+experiments/generate_seeds.py
+experiments/live_demo.py
+experiments/llm_main.json
+experiments/matched_seed_study.py
+experiments/non_llm_main.json
+experiments/pilot.json
+experiments/plot_landscape.py
+experiments/plot_prospective.py
+experiments/pool_size_study.py
+experiments/slim_runs.py
+
+# Keep only submission evidence under results; generated runs stay local.
+results/*
+!results/data_audit.json
+!results/llm8_corrected_20261210/
+!results/llm_population_study/
+!results/pool_size_study/
+!results/abstract_aligned_study/
+!results/tuning/
+!results/tuning_evidence.tar.gz
+results/abstract_aligned_study/*
+!results/abstract_aligned_study/llm_pools/
+results/tuning/*
+!results/tuning/selection.json
 
 # deck build dependencies and temporary run files
 report/deck/node_modules/
@@ -25,3 +60,4 @@ results/llm8_full_study/
 results/llm8_corrected_20261210/runs/
 results/live_demo_validation/
 results/live_demo/
+results/runtime/
