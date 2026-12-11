@@ -57,8 +57,17 @@
     "cost_weight": 0.5
   },
   "threshold": 0.05,
-  "limitations": "30 seeds quantify stochastic search conditional on a fixed cached LLM pool; they are not 30 independent LLM responses.",
+  "limitations": "Search seeds measure stochasticity conditional on the LLM pool; they are not independent LLM responses.",
   "evaluation_budgets": [
     640
+  ],
+  "population_sizes": [
+    40
+  ],
+  "thresholds": [
+    0.05
+  ],
+  "mutation_rates": [
+    0.0004
   ]
 }

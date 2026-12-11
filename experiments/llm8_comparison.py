@@ -400,9 +400,11 @@ def main():
             if mismatched and not (args.overwrite and selected):
                 raise ValueError(f'{existing_path} has different or unknown settings; use a new output folder')
         run_count=0
-        manifest={'study':'cached full-candidate LLM 8+32 population comparison',
-          'selection_rule':f'first proposal from each batch, suite numbers {LLM_SUITE_IDS}; no target outcomes used',
-          'pool_context':'2,256 candidate configurations, prior transition runtime changes and regression labels; held-out outcomes excluded',
+        manifest={'study':f'{args.seed_source} LLM initialization and NSGA-II comparison',
+          'selection_rule':(f'first proposal from each cached batch, suite numbers {LLM_SUITE_IDS}; no target outcomes used'
+                            if args.seed_source == 'cached' else 'eight suites from one validated live response; no target outcomes used'),
+          'pool_context':('eligible configurations, prior-transition features, runtimes and relative changes; '
+                          'held-out outcomes excluded'),
           'matched_random_control':'eight random suites sampled from the full eligible configuration universe, each exactly matching its paired LLM suite size',
           'methods':args.methods,'seeds':list(range(201,201+args.seeds)),'population_size':args.population,
           'evaluation_budget':args.budget,'evaluation_budget_includes_initial_population':True,
@@ -477,8 +479,8 @@ def main():
                    'midpoint_interactive_review':sorted({r['budget']//2 for r in rows}),
                    'thresholds':sorted({r['threshold'] for r in rows}),
                    'mutation_rates':sorted({r['mutation_rate'] for r in rows}),
-                   'selection_rule':f'first proposal from each prompt batch, suite numbers {LLM_SUITE_IDS}; target outcomes unused',
-                   'pool_context':'2,256 candidates; historical prior-transition runtimes and regression labels; no held-out target outcomes',
+                   'selection_rule':design.get('selection_rule', f'first proposal from each cached batch, suite numbers {LLM_SUITE_IDS}; no target outcomes used'),
+                   'pool_context':design.get('pool_context', 'historical prior-transition data; no held-out target outcomes'),
                    'matched_random_control':'eight random suites sampled from the full eligible configuration universe, each exactly matching its paired LLM suite size',
                    'preference':design.get('preference', PREFERENCE),
                    'limitations':'Search seeds measure stochasticity conditional on the LLM pool; they are not independent LLM responses.'})

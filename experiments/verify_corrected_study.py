@@ -15,6 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('results', type=Path)
     parser.add_argument('--legacy', type=Path)
+    parser.add_argument('--write', type=Path, help='Optionally save this verification report as JSON')
     args = parser.parse_args()
     pairs = available_pairs(DATA_DIR)
     transitions = {pair_id(target): (train, target) for train, target in zip(pairs, pairs[1:])}
@@ -77,7 +78,9 @@ def main():
               'methods': list(METHODS), 'seeds': [201, 230], 'budget': 640,
               'legacy_training_hv_differences': changed if args.legacy else None,
               'error_count': len(errors), 'errors': errors[:30]}
-    (args.results / 'verification.json').write_text(json.dumps(result, indent=2), encoding='utf8')
+    if args.write:
+        args.write.parent.mkdir(parents=True, exist_ok=True)
+        args.write.write_text(json.dumps(result, indent=2), encoding='utf8')
     print(json.dumps(result, indent=2))
     if errors:
         raise SystemExit(1)

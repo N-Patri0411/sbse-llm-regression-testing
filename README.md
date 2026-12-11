@@ -192,3 +192,5 @@ tests/                               regression and workflow tests
 ```
 
 The presentation builder in `report/deck/` uses configured Windows Artifact Tool paths and writes a validated output separately; the included PPTX does not require that runtime. The full Git history includes older experimental outputs; use `git clone --depth 1 <repository-url>` for a smaller submission checkout without rewriting project history.
+
+See [the grading-criteria checklist](report/SUBMISSION_CHECKLIST.md) for the location of each required item and its remaining limitations.
