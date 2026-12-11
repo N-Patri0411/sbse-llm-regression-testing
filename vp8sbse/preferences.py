@@ -49,7 +49,8 @@ def translate(feedback, model=None, output=CURRENT, client=None):
     if set(parsed) != {'profile'} or name not in PROFILES:
         raise ValueError('LLM returned an invalid preference; existing preference was not changed')
     record = {'profile':name, 'weights':PROFILES[name], 'feedback':feedback,
-              'model':model, 'response_model':response.model}
+              'model':model, 'response_model':response.model, 'prompt':prompt,
+              'response':response.output_text}
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     temp = output.with_suffix('.json.tmp')

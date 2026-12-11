@@ -47,7 +47,7 @@ OPENAI_MODEL=gpt-6-luna
 python -m vp8sbse feedback --feedback "Balance configuration coverage and testing cost"
 ```
 
-This sends the feedback to the configured model and asks it to select one **predefined profile**. It writes `results/runtime/preference.json`, atomically replacing the previous profile only after a valid response. A failed API call or invalid response leaves the previous preference intact. Feedback, selected profile and model identifier are saved locally; do not include secrets in the feedback. This command runs separately, before the search. The LLM does not alter the fitness equations.
+This sends the feedback to the configured model and asks it to select one **predefined profile**. It writes `results/runtime/preference.json`, atomically replacing the previous profile only after a valid response. A failed API call or invalid response leaves the previous preference intact. The feedback, prompt, response, selected profile and model identifier are saved locally; do not include secrets in the feedback. This command runs separately, before the search. The LLM does not alter the fitness equations.
 
 | Profile | Recall | Severity | Coverage | Cost saving | Training cost target |
 |---|---:|---:|---:|---:|---:|
