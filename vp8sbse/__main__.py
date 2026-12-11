@@ -8,7 +8,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from .data import audit_dataset, available_pairs, load_instance
 from .fitness import Fitness
-from .llm import generate_seeds, load_seeds
+from .llm import DEFAULT_MODEL, generate_seeds, load_seeds
 from .search import run_search
 
 DATA = 'data/VP8'
@@ -77,9 +77,7 @@ def main():
         instance = load_instance(args.data, args.old, args.new, args.threshold)
         if args.command == 'seed':
             load_dotenv()
-            model = args.model or os.environ.get('OPENAI_MODEL')
-            if not model:
-                parser.error('Set OPENAI_MODEL or pass --model')
+            model = args.model or os.environ.get('OPENAI_MODEL') or DEFAULT_MODEL
             result = generate_seeds(instance, args.output, model, args.random_seed)
             print(f"Saved {len(result['accepted_suites'])} validated suites to {args.output}")
             return

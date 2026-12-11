@@ -1,0 +1,66 @@
+{
+  "data_dir": "../data/VP8",
+  "pool_dir": "../results/abstract_aligned_study/llm_pools",
+  "target_pairs": "all_after_first",
+  "search_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130
+  ],
+  "population_size": 40,
+  "mutation_rate": 0.0004,
+  "llm_seed_suite_number": 1,
+  "evaluation_budget": 640,
+  "primary_threshold": 0.05,
+  "thresholds": [
+    0.05
+  ],
+  "sensitivity_targets": [
+    "v0.9.2__v0.9.5",
+    "v1.1.0__v1.2.0",
+    "v1.6.1__v1.7.0"
+  ],
+  "preference": {
+    "max_cost_fraction": 0.1,
+    "recall_weight": 0.0,
+    "severity_weight": 0.0,
+    "coverage_weight": 0.5,
+    "cost_weight": 0.5
+  },
+  "methods": [
+    "random_search",
+    "coverage_greedy",
+    "nsga2",
+    "matched_random_seed_nsga2",
+    "llm_seed_nsga2",
+    "interactive_llm_nsga2"
+  ],
+  "budget_rationale": "640 evaluations (16 generations of 40): close to the 600 that the earlier 120/600/3000 pilot found practical, and chosen so the half-budget review point (320) falls on a generation boundary; every method then runs the same generation schedule. Population 40, mutation 0.0004 selected by earlier exploratory tuning grid."
+}
