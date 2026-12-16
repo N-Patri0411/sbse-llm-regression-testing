@@ -67,6 +67,18 @@ def load_llm_suites(path: Path, target_pair, training, target):
 
 
 def volume(front, full_cost):
+    if front and all(p['detection_score'] is None for p in front):
+        # With no historical regressions, detection is undefined: measure the
+        # coverage/cost area instead of adding a meaningless third dimension.
+        points = sorted((1 - p['coverage'], p['cost'] / full_cost) for p in front)
+        area, best_cost, previous_x = 0.0, 1.01, 0.0
+        for x, cost in points:
+            if x > 1.01 or cost > 1.01:
+                continue
+            area += (x - previous_x) * (1.01 - best_cost)
+            previous_x = x
+            best_cost = min(best_cost, cost)
+        return area + (1.01 - previous_x) * (1.01 - best_cost)
     return hypervolume([(1 - (p['detection_score'] or 0), 1 - p['coverage'], p['cost'] / full_cost)
                         for p in front])
 
@@ -121,7 +133,8 @@ def run_one(method, seed, training, target, llm, pref, budget, verbose=False,
     def progress(record):
         if verbose:
             print(f'  {method:24s} eval={record["evaluations"]:3d}/{budget} '
-                  f'front={len(record["front"]):3d} HV={volume(record["front"], full_cost):.4f}', flush=True)
+                  f'front={len(record["front"]):3d} HV{2 if objective.regression_count == 0 else 3}D='
+                  f'{volume(record["front"], full_cost):.6f}', flush=True)
 
     started = time.perf_counter()
     search = run_search('interactive' if method == 'interactive_llm8_nsga2' else method_key,
@@ -149,6 +162,7 @@ def run_one(method, seed, training, target, llm, pref, budget, verbose=False,
         'budget': int(budget), 'population_size': population_size, 'mutation_rate': mutation_rate,
         'threshold': getattr(training, 'regression_threshold', THRESHOLD), 'search_seconds': elapsed,
         'training_regressions': objective.regression_count, 'heldout_regressions': test.regression_count,
+        'hypervolume_dimensions': 3 if objective.regression_count else 2,
         'final_front_hv': volume(search['front'], full_cost), 'final_front_size': len(search['front']),
         'selected_train': {k: chosen.get(k) for k in ('detection_score','recall','severity_recall','coverage','cost')},
         'selected_heldout': selected_target,
@@ -424,7 +438,9 @@ def main():
             pool_sha = hashlib.sha256(pool_path.read_bytes()).hexdigest()
             if args.seed_source == 'live' and args.model and pool.get('model') != args.model:
                 raise ValueError(f'{pool_path} was generated with {pool.get("model")}; use a fresh output or --overwrite')
-            print(f'{pair_id(target_pair)}: {train.n} configs; LLM suites {[s["size"] for s in llm]}',flush=True)
+            print(f'Target {pair_id(target_pair)} | training {pair_id(train_pair)} | '
+                  f'{train.n} configs | training regressions {Fitness(train).regression_count} | '
+                  f'LLM suite sizes {[s["size"] for s in llm]}',flush=True)
             for seed in range(201,201+args.seeds):
                 for method in args.methods:
                     name=f'{pair_id(target_pair)}_{method}_s{seed}.json'; path=run_dir/name

@@ -36,6 +36,7 @@ results/*
 !results/abstract_aligned_study/
 !results/tuning/
 !results/tuning_evidence.tar.gz
+!results/budget_feedback_pilot/
 results/abstract_aligned_study/*
 !results/abstract_aligned_study/llm_pools/
 results/tuning/*

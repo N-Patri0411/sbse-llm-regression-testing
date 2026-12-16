@@ -1,0 +1,27 @@
+{
+  "raw_runs": 9,
+  "transitions": 1,
+  "runs_per_method_per_transition": [
+    3
+  ],
+  "evaluation_budgets": [
+    3000
+  ],
+  "seeds": [
+    201,
+    202,
+    203
+  ],
+  "methods": [
+    "coverage_greedy",
+    "llm8_nsga2",
+    "nsga2"
+  ],
+  "analysis_files": [
+    "summary_long.csv",
+    "paired_tests.csv",
+    "llm_wins_table.csv",
+    "front_quality_summary.csv",
+    "front_quality_tests.csv"
+  ]
+}

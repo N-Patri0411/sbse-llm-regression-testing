@@ -1,0 +1,46 @@
+{
+  "study": "cached LLM initialization and NSGA-II comparison",
+  "selection_rule": "first proposal from each cached batch, suite numbers (1, 6, 11, 16, 21, 26, 31, 36); no target outcomes used",
+  "pool_context": "eligible configurations, prior-transition features, runtimes and relative changes; held-out outcomes excluded",
+  "matched_random_control": "eight random suites sampled from the full eligible configuration universe, each exactly matching its paired LLM suite size",
+  "methods": [
+    "coverage_greedy",
+    "llm8_nsga2",
+    "nsga2"
+  ],
+  "seeds": [
+    201,
+    202,
+    203
+  ],
+  "population_size": 40,
+  "evaluation_budget": 3000,
+  "evaluation_budget_includes_initial_population": true,
+  "midpoint_interactive_review": [
+    1500
+  ],
+  "preference": {
+    "max_cost_fraction": 0.1,
+    "recall_weight": 0.0,
+    "severity_weight": 0.0,
+    "coverage_weight": 0.5,
+    "cost_weight": 0.5
+  },
+  "preference_name": "balanced",
+  "seed_source": "cached",
+  "threshold": 0.05,
+  "mutation_rate": 0.0004,
+  "limitations": "Search seeds measure stochasticity conditional on the LLM pool; they are not independent LLM responses.",
+  "population_sizes": [
+    40
+  ],
+  "evaluation_budgets": [
+    3000
+  ],
+  "thresholds": [
+    0.05
+  ],
+  "mutation_rates": [
+    0.0004
+  ]
+}

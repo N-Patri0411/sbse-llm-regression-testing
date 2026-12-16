@@ -1,0 +1,9 @@
+transition,comparison,metric,n_pairs,left_median,right_median,median_paired_delta,wins,losses,ties,test,p_value,A12_greater,p_holm_global_all_tests,p_holm_within_contrast_metric_family
+v1.6.1__v1.7.0,llm8_nsga2 vs nsga2,recall,3,0.0,0.0,0.0,0,1,2,Wilcoxon signed-rank,1.0,0.3333333333333333,1.0,1.0
+v1.6.1__v1.7.0,llm8_nsga2 vs nsga2,coverage,3,0.968430826369545,0.968430826369545,-0.0018570102135561095,1,2,0,Wilcoxon signed-rank,0.75,0.3888888888888889,1.0,0.75
+v1.6.1__v1.7.0,llm8_nsga2 vs nsga2,cost_fraction,3,0.004566099100977388,0.005396328585945763,-0.0017006678701919856,0,3,0,Wilcoxon signed-rank,0.25,0.0,1.0,0.25
+v1.6.1__v1.7.0,llm8_nsga2 vs nsga2,severity_recall,3,0.0,0.0,0.0,0,1,2,Wilcoxon signed-rank,1.0,0.3333333333333333,1.0,1.0
+v1.6.1__v1.7.0,nsga2 vs coverage_greedy,recall,3,0.0,0.0,0.0,1,0,2,Mann-Whitney U,0.5049850750938458,0.6666666666666666,1.0,0.5049850750938458
+v1.6.1__v1.7.0,nsga2 vs coverage_greedy,coverage,3,0.968430826369545,0.9814298978644382,-0.01299907149489321,1,2,0,Mann-Whitney U,0.7,0.3333333333333333,1.0,0.7
+v1.6.1__v1.7.0,nsga2 vs coverage_greedy,cost_fraction,3,0.005396328585945763,0.006148762377290289,-0.00020297520684444542,1,2,0,Mann-Whitney U,0.7,0.3333333333333333,1.0,0.7
+v1.6.1__v1.7.0,nsga2 vs coverage_greedy,severity_recall,3,0.0,0.0,0.0,1,0,2,Mann-Whitney U,0.5049850750938458,0.6666666666666666,1.0,0.5049850750938458

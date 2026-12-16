@@ -15,7 +15,7 @@ that study and are not part of its reported statistical claims.
 | 1.4 Live run (5) | `python -m vp8sbse study ... --verbose`; `experiments/human_preference_demo.py` supports a real preference entry. | Presentation was delivered; only the presenter can confirm what was demonstrated. |
 | 1.5 Novelty (8) | Eight cached LLM starts versus standard and size-matched random initialization; optional feedback translation and live generation. | Hybrid LLM/evolutionary testing exists; the optional new functions have not been evaluated in the formal 30-run matrix. |
 | 1.6 Result analysis (7) | Slides 6-9, report section 5 and transition-level CSVs; held-out failure example with suite size, cost and recall. | Plausible explanations for missed regressions are hypotheses, not established causes. |
-| 1.7 Communication (10) | Ten-slide deck, speaker notes and `report/presenter_guide.md`. | Individual team-member readiness and question responses cannot be verified by the repository. |
+| 1.7 Communication (10) | Twelve-slide deck, speaker notes and `report/presenter_guide.md`. | Individual team-member readiness and question responses cannot be verified by the repository. |
 
 ## Repository and report (50 points)
 
@@ -29,7 +29,8 @@ that study and are not part of its reported statistical claims.
 | 2.6 Reproducibility (5) | Detailed README, environment template, pinned dependencies, committed raw-run archive, caches, scripts and verification. | Verified on Python 3.14/Windows; exact wall time is not reproducible, and live model responses vary. |
 | 2.7 Literature survey (10) | Report section 2 discusses NSGA-II, VP8, product-line testing, EvoSuite, EvoGPT and language-model evolutionary strategies. | Scope is a focused survey, not a systematic literature review; the claimed contribution is the VP8 comparative study. |
 
-The final report is seven pages and the deck has ten slides. The earlier
+The updated report is eight pages. The twelve-slide deck includes the post-demo hypervolume clarification, larger-budget pilot, coverage-plateau diagnostic and seeding reference.
+The earlier
 held-out indexing error and affected outputs are explained in
 `HELDOUT_CORRECTION.md`. Re-extract the committed raw archive and run the
 verification commands in the README before submission. The cache-based

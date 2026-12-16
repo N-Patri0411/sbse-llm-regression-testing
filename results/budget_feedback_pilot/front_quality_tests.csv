@@ -1,0 +1,3 @@
+transition,comparison,n_left,n_right,left_median_hv,right_median_hv,median_difference,left_wins,right_wins,ties,test,p_value,A12_higher_is_better,p_holm_global_all_front_tests,p_holm_within_comparison_across_transitions
+v1.6.1__v1.7.0,nsga2 vs coverage_greedy,3,3,0.8636612764714774,0.3546060383777555,0.5006860376044009,3,0,0,Mann-Whitney U,0.1,1.0,0.2,0.1
+v1.6.1__v1.7.0,llm8_nsga2 vs nsga2,3,3,0.8229896400373897,0.8636612764714774,-0.040671636434087666,1,2,0,Wilcoxon signed-rank,0.5,0.3333333333333333,0.5,0.5

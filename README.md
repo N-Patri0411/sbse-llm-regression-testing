@@ -160,6 +160,10 @@ A configuration qualifies as a regression when `(new runtime / old runtime) - 1 
 
 The exploratory tuning grid in `experiments/run_tuning.py` used population sizes 10, 20 and 40 and mutation rates 0.0002, 0.0004 and 0.0008, on two training pairs, three seeds and 120 evaluations. `results/tuning/selection.json` records the selected population of 40 and mutation rate of 0.0004. The original tuning raw records and batch manifests are retained in `results/tuning_evidence.tar.gz`; the script and nine `experiments/tune_*.json` files specify the configurations. Tuning includes a pair used in the broader study, which is a limitation.
 
+Post-demo checks: `python -m experiments.coverage_plateau_check` reproduces the random-suite coverage diagnostic. `results/budget_feedback_pilot/` contains nine exploratory 3,000-evaluation runs (three methods, three seeds, one target), their configuration and automatically generated outputs. They do not replace the formal 30-run results and their small-sample significance tables must not be treated as confirmatory evidence. Reproduce in a fresh output folder with `python -m experiments.llm8_comparison --output results/budget_feedback_reproduction --only-targets v1.6.1__v1.7.0 --methods nsga2 llm8_nsga2 coverage_greedy --seeds 3 --budget 3000 --preference default`.
+
+Hypervolume uses reference 1.01 in each normalized objective, so three-dimensional HV can be as high as 1.030301. The formal HV tests compare only the nine three-objective historical transitions. Historical raw records for the other four transitions used a dummy detection dimension, scaling their displayed volumes by 0.01; they were excluded from the front tests. New searches log `HV2D` as coverage/cost area for those transitions and `HV3D` otherwise. These different-dimensional values must not be compared or pooled. Each log identifies both the training and target transition.
+
 The front comparisons use Mann-Whitney U for NSGA-II against random and greedy, and paired Wilcoxon for the relevant seeded comparisons. The held-out table uses the same distinction. Holm correction is reported within each comparison/metric family and across the 54 front or 220 held-out tests. Vargha-Delaney A12 estimates the probability that a left-method value exceeds a right-method value, giving ties half credit; lower cost is better, so interpret direction accordingly. A two-sided significant difference does not automatically favor the method on the left.
 
 ## Verified findings and limitations
@@ -186,11 +190,11 @@ results/llm_population_study/        13 historical LLM pools
 results/llm8_corrected_20261210/     final raw archive, CSVs, manifest, audit
 results/tuning_evidence.tar.gz       archived tuning raw logs and manifests
 data/VP8/                            dataset, feature model and provenance
-report/VP8_Final_Report.pdf          final report (7 pages)
-report/VP8_SBSE_Corrected_Presentation.pptx  final slides (10 pages)
+report/VP8_Final_Report.pdf          final report (8 pages)
+report/VP8_SBSE_Corrected_Presentation.pptx  final slides (12 pages)
 tests/                               regression and workflow tests
 ```
 
-The presentation builder in `report/deck/` uses configured Windows Artifact Tool paths and writes a validated output separately; the included PPTX does not require that runtime. The full Git history includes older experimental outputs; use `git clone --depth 1 <repository-url>` for a smaller submission checkout without rewriting project history.
+The presentation builder `report/deck/build_feedback_deck.mjs` uses configured Windows Artifact Tool paths and writes a validated output separately; the included PPTX does not require that runtime. The full Git history includes older experimental outputs; use `git clone --depth 1 <repository-url>` for a smaller submission checkout without rewriting project history.
 
 See [the grading-criteria checklist](report/SUBMISSION_CHECKLIST.md) for the location of each required item and its remaining limitations.

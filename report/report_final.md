@@ -4,13 +4,13 @@ Nishanth Patri and Bharath Kamma
 
 ## Abstract
 
-After each VP8 release, engineers must choose configurations to retest. We formulate this as a multi-objective search and compare NSGA-II, random and greedy baselines, and an eight-suite LLM initialization with a size-matched random control. Across 13 target transitions, six methods and 30 search seeds, each run uses 640 objective evaluations. The LLM-versus-standard training-front comparison is globally significant on 9 of nine eligible transitions. On held-out recall, 0 of 9 LLM-versus-standard transition tests survive correction across all 220 held-out tests. These retrospective results separate training-front quality from future-transition detection; they do not establish an end-to-end speedup.
+After each VP8 release, engineers must decide which configurations to retest. We model that choice as a multi-objective search. Our comparison includes NSGA-II, random search, a coverage-greedy baseline, and an eight-suite LLM initialization with a size-matched random control. Across 13 target transitions, six methods and 30 search seeds, each run uses 640 objective evaluations. The LLM-versus-standard training-front comparison is globally significant on 9 of nine eligible transitions. On held-out recall, 0 of 9 LLM-versus-standard transition tests survive correction across all 220 held-out tests. These retrospective results separate training-front quality from future-transition detection; they do not establish an end-to-end speedup.
 
 ## 1. Introduction and motivation
 
 Regression testing after a release is difficult for configurable software. A performance slowdown may appear only under a particular combination of options, so testing the default configuration is not enough. VP8's measured configuration set contains 2,736 rows per revision. The source data documents an execution discrepancy for the `rtQuality=1`, `twoPass=1` configurations from v1.4.0 onward. We remove those 480 rows from every revision to maintain one consistent comparison universe, leaving 2,256 configurations.
 
-Each possible retest suite is a nonempty subset of these configurations. There are 2^2256 − 1 possible suites. Manual selection cannot feasibly inspect this space while balancing regression detection, option-pair coverage and test cost. Search-based software engineering (SBSE) gives us a way to define this tradeoff as a computable fitness problem and compare search strategies with reproducible experiments.
+Each possible retest suite is a nonempty subset of these configurations. There are 2^2256 − 1 possible suites. An engineer cannot inspect all these suites by hand. We therefore use search-based software engineering (SBSE) to compare candidate suites on regression detection, option-pair coverage and execution cost.
 
 The primary contribution remains a student-designed NSGA-II formulation and its comparison with simple baselines. The LLM study is an extension to the submitted abstract's one-suite seed: we test eight LLM proposals in the initial population and compare them with both standard NSGA-II and a size-matched random seed population. This change asks whether a richer set of LLM-created starting points helps the optimizer explore better training fronts.
 
@@ -18,7 +18,7 @@ The primary contribution remains a student-designed NSGA-II formulation and its 
 
 NSGA-II is an elitist multi-objective genetic algorithm. It ranks candidate solutions by Pareto dominance and uses crowding distance to keep the front diverse [2]. Henard et al. use a genetic algorithm for product-line test generation, balancing pairwise coverage, number of products and test cost [3]. Kaltenecker et al. measured performance evolution in configurable systems, including VP8 [1]. Lange et al. study language models as evolutionary recombination operators on synthetic and neuroevolution tasks [4]; that is related to, but different from, the initialization studied here. Our contribution tests cached LLM suite initialization against ordinary and size-matched random starts for retrospective VP8 regression-suite selection; we do not claim these sources directly establish this specific initialization approach as novel.
 
-EvoSuite optimizes whole test suites for code coverage using evolutionary search [5]. EvoGPT combines LLM-generated unit tests and genetic optimization guided by mutation score [6]. Both address generated unit tests rather than selecting measured VP8 configurations across releases. Our comparison instead isolates initialization using the same evaluator and budget, and checks whether historical search quality transfers to held-out performance regressions. This is a scoped comparison rather than a claim that hybrid LLM-evolutionary testing is new.
+EvoSuite optimizes whole test suites for code coverage using evolutionary search [5]. Fraser and Arcuri also studied seeding strategies in search-based unit testing [7], establishing that informed initialization predates our work. EvoGPT combines LLM-generated unit tests and genetic optimization guided by mutation score [6]. Both address generated unit tests rather than selecting measured VP8 configurations across releases. Our comparison instead isolates initialization using the same evaluator and budget, and checks whether historical search quality transfers to held-out performance regressions. This is a scoped comparison rather than a claim that hybrid LLM-evolutionary testing is new.
 
 ## 3. Problem formulation
 
@@ -32,13 +32,13 @@ For release transition A to B, a configuration is a qualifying regression if its
 
 Regression recall = selected qualifying regressions / all qualifying regressions.
 
-Severity recall = total relative slowdown among selected qualifying regressions / total relative slowdown among all qualifying regressions. Detection score is the average of regression recall and severity recall. If the transition has no qualifying regressions, recall is undefined rather than zero, and the search uses coverage and cost for that transition.
+For delta_i = runtime_B(i)/runtime_A(i) - 1 and G = {i: delta_i > 0.05}, severity recall SR(S) = sum(delta_i for i in S intersect G) / sum(delta_i for i in G). The optimized detection objective is D(S) = 0.5 R(S) + 0.5 SR(S); R and SR are also reported separately. If the transition has no qualifying regressions, recall is undefined rather than zero, and the search uses coverage and cost for that transition.
 
 Feature-pair coverage Q(S) is the fraction of distinct eligible value pairs across VP8 feature columns represented by at least one selected configuration. Execution cost C(S) is the sum of measured later-release runtimes for configurations in S. The optimizer maximizes D and Q while minimizing C. Severity is also reported separately. This is a retrospective benchmark: held-out later-release labels are used only to score the selected suite after search, never to guide the search.
 
 ### Search operators and landscape
 
-NSGA-II uses 40 suites, binary tournament selection by non-dominated rank and crowding distance, uniform crossover, per-bit mutation probability 0.0004, and elitist replacement. Empty children are repaired. Each search is capped at 640 objective evaluations, including the initial population: 40 initial suites plus 600 subsequent evaluations (15 additional 40-evaluation batches). The 640 count is the search budget, not 640 generations.
+NSGA-II uses 40 suites, binary tournament selection by non-dominated rank and crowding distance, uniform crossover, per-bit mutation probability 0.0004, and elitist replacement. An empty child is repaired by setting one uniformly chosen bit, creating a singleton; this can bias repaired offspring toward small suites, but repair frequency was not recorded and its impact is unknown. Each search is capped at 640 objective evaluations, including the initial population: 40 initial suites plus 600 subsequent evaluations (15 additional 40-evaluation batches). The 640 count is the search budget, not 640 generations.
 
 The landscape combines discrete recall jumps, overlapping feature-pair coverage, and a cost objective that often favors small subsets. Recall can stay flat until a suite contains a rare regressing configuration. Coverage saturates after representative option combinations appear. These competing objectives create plateaus and tradeoffs; a single weighted score would hide them. NSGA-II retains a set of non-dominated alternatives, so it fits this landscape better than a single-solution hill climber.
 
@@ -56,7 +56,7 @@ Every method receives 30 fixed seeds per target transition and the same 640-eval
 
 The submission also provides optional live suite generation and LLM translation of engineer feedback into predefined profiles before a search. These are operational extensions added after the reported runs. The reported results use cached proposals and the fixed balanced profile, and do not evaluate the live model or natural-language translator.
 
-Search-front quality uses three-objective hypervolume only on the nine training transitions with qualifying regressions. We report held-out suite outcomes separately. For paired seeded-search comparisons, tests are paired by seed with Wilcoxon signed-rank tests; NSGA-II versus independent random and greedy runs uses Mann-Whitney U. Vargha-Delaney A12 reports probability that a randomly selected left-method run has a higher value (ties count half). Holm correction is applied across eligible transitions within each contrast and metric, and across all 54 front tests or all 220 held-out metric tests as a broader sensitivity check.
+Search-front quality uses three-objective hypervolume only on the nine training transitions with qualifying regressions. Objectives are mapped to minimization coordinates (1-D, 1-Q, C/full cost), with reference (1.01, 1.01, 1.01); therefore the maximum is 1.01^3 = 1.030301 and values above 1 are valid. Two-objective transitions are excluded from this analysis rather than compared across different dimensions. New live logs use a separate two-dimensional area when D is undefined. Older raw logs used a constant dummy third dimension for these cases; the resulting small HV values are retained for provenance and are not used in the reported front tests. We report held-out suite outcomes separately. For paired seeded-search comparisons, tests are paired by seed with Wilcoxon signed-rank tests; NSGA-II versus independent random and greedy runs uses Mann-Whitney U. Vargha-Delaney A12 reports probability that a randomly selected left-method run has a higher value (ties count half). Holm correction is applied across eligible transitions within each contrast and metric, and across all 54 front tests or all 220 held-out metric tests as a broader sensitivity check.
 
 ## 5. Results
 
@@ -84,6 +84,8 @@ Across the nine eligible three-objective training transitions, standard NSGA-II'
 | LLM8 + NSGA-II vs NSGA-II | 9/9 | 9/54 | 1.000 | Left higher |
 | LLM8 + NSGA-II vs size-matched random8 | 9/9 | 9/54 | 1.000 | Left higher |
 | Preference-guided vs LLM8 + NSGA-II | 9/9 | 9/54 | 0.223 | Left lower |
+
+Coverage-greedy is a sampled-addition baseline: at each step it chooses by pair coverage and then cost, without directly optimizing detection. Its 640 evaluations cover only about 40 rounds of 16 candidates; low detection can therefore leave a small three-objective dominated volume even with high coverage. This is a limitation of this baseline and budget, not evidence that greedy is universally ineffective.
 
 For the LLM8 arm, the initial cached suites raised training-front quality: LLM8+NSGA-II exceeded standard NSGA-II on all nine eligible transitions after both within-contrast and global correction. It also exceeded the size-matched random8 control on all nine. Median A12 was 1.000 against standard NSGA-II and 1.000 against matched random8. The matched control draws the same suite sizes from all eligible configurations, so this difference is evidence that the selected LLM suites supplied useful starting combinations for this training objective, beyond size alone. The finding is conditional on this cached set of eight proposals per transition.
 
@@ -117,6 +119,8 @@ For LLM8 versus standard NSGA-II, 1 of 9 eligible target recall comparisons surv
 
 For LLM8 versus matched random8, held-out cost differs on 1 of 13 transitions after within-contrast correction and 0 after global correction. A larger cost share is a tradeoff, not an improvement; A12 in the CSV describes higher values, so its direction must be interpreted accordingly for cost.
 
+On training transition v1.5.0 to v1.6.1, a fixed-seed diagnostic sampled 100 random suites per size. Median pair coverage was 0.754, 0.896, 0.959 and 0.989 for suites of 5, 10, 20 and 40 configurations, respectively (1,077 eligible pairs). This supports a coverage plateau: many configurations cover overlapping option pairs. The balanced final selector assigns no weight to recall or severity, so a small suite can win its coverage-cost tradeoff while missing regressions. These observations do not prove a single cause for every held-out miss.
+
 For target v1.6.1 to v1.7.0, the target has 8 qualifying regressions. The LLM8-selected suites have median size 21.5, median held-out cost share 0.510%, and median held-out recall 0.000. These are observed values. The balanced selector may favor low-cost, broad suites that miss regressions; historical regressions may also fail to recur. The study does not establish which mechanism caused each miss. The following tables give the transition-specific training and held-out tests.
 
 | Training-front contrast | Raw p | Holm within contrast | Global Holm (54 tests) | A12 (higher HV better) |
@@ -144,9 +148,11 @@ At evaluation 320 the interactive arm applies a balanced preference for coverage
 
 Each formal search uses the same 640 objective evaluations. The median search time (median of transition-level medians) was 0.524 s for standard NSGA-II, 0.528 s for LLM8+NSGA-II, and 0.517 s for matched random8. Worker batches ran concurrently, so local contention can affect timing. Cached LLM generation and network delay are excluded, and no end-to-end speedup is established.
 
+A post-demo budget pilot used the same target and seeds 201–203 with 3,000 evaluations, versus their original 640-evaluation records. Median training HV changed from 0.696 to 0.864 for NSGA-II, 0.771 to 0.823 for LLM8, and 0.052 to 0.355 for greedy. Median held-out recall remained zero in these three runs for each method. These are exploratory, single-transition results, not a replacement for the 30-run study or evidence of a general ranking reversal. They show that 640 is a constrained budget and that search quality can change with more evaluations.
+
 ## 6. Interpretation and threats to validity
 
-The most defensible conclusion is two-part. First, on the prior transition that supplies fitness labels, eight LLM seed suites measurably improve the Pareto front compared with both ordinary random initialization and a same-size random control. Second, that training advantage only sometimes transfers to regression recall on the next transition. The model is using historical experience, like an engineer, but recurring regressions are sparse and may not persist. Future prediction needs stronger prospective inputs, such as code changes or configuration-sensitive performance models.
+The results answer two different questions. On the historical transition, eight LLM seed suites improved the Pareto front against both ordinary random initialization and a same-size random control. The selected suites did not show a reliable recall advantage on the following transition. The model receives information about earlier regressions, but a slowdown in one transition need not recur in the next. Future prediction needs stronger prospective inputs, such as code changes or configuration-sensitive performance models.
 
 Internal validity is limited by the fixed cached response pools: independent search seeds estimate NSGA-II stochasticity conditional on the selected LLM responses, not model-response variability. Historical labels are available in the retrospective data and would need to be available at the equivalent point in a real release workflow. The 5% threshold may treat measurement noise as a regression; threshold sensitivity was not evaluated in this 8+32 matrix. The matched random control equalizes suite size but does not reproduce the model's proposal distribution.
 
@@ -158,7 +164,7 @@ External validity is limited to VP8, the observed workloads and the recorded mac
 
 The project first defines and evaluates a conventional NSGA-II search for selecting VP8 regression test suites. It beats random search and coverage-greedy on training-front hypervolume across all nine three-objective transitions. In the added 8+32 comparison, cached LLM suites improve that training-front quality beyond both NSGA-II's random initialization and same-size random suites. This is the strongest evidence that pre-seeding helped in this study.
 
-The gain is not a guaranteed increase in held-out regression recall, and all methods used the same number of evaluations. Midpoint preference changes which tradeoff the search favors without changing the fitness function; transition-specific held-out differences are reported above. Future work should collect independent LLM responses and evaluate changes prospectively, with code diffs and a broader set of systems.
+We did not establish a corresponding gain in held-out recall. All methods used the same number of evaluations in the main comparison. Midpoint preference changes which tradeoff the search favors without changing the fitness function; transition-specific held-out differences are reported above. Future work should collect independent LLM responses and evaluate changes prospectively, with code diffs and a broader set of systems.
 
 ## Reproducibility and artifacts
 
@@ -175,5 +181,7 @@ The corrected raw data is one JSON record per method, transition and seed in `re
 [4] R. T. Lange, Y. Tian, and Y. Tang, "Large Language Models As Evolution Strategies," arXiv:2402.18381, 2024.
 
 [5] G. Fraser and A. Arcuri, "Evolutionary Generation of Whole Test Suites," 2011. https://www.st.cs.uni-saarland.de/publications/files/fraser-qsic-2011.pdf
+
+[7] G. Fraser and A. Arcuri, "The Seed is Strong: Seeding Strategies in Search-Based Software Testing," ICST, 2012. https://www.evosuite.org/wp-content/papercite-data/pdf/icst12.pdf
 
 [6] L. Broide and R. Stern, "EvoGPT: Enhancing Test Suite Robustness via LLM-Based Generation and Genetic Optimization," arXiv:2505.12424, 2025. https://arxiv.org/abs/2505.12424
