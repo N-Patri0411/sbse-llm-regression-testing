@@ -195,6 +195,6 @@ report/VP8_SBSE_Corrected_Presentation.pptx  final slides (12 pages)
 tests/                               regression and workflow tests
 ```
 
-The presentation builder `report/deck/build_feedback_deck.mjs` uses configured Windows Artifact Tool paths and writes a validated output separately; the included PPTX does not require that runtime. The full Git history includes older experimental outputs; use `git clone --depth 1 <repository-url>` for a smaller submission checkout without rewriting project history.
+The included final PowerPoint and PDF can be opened directly. The scripts under `report/deck/` reproduce earlier presentation designs and do not regenerate the final edited deck. The full Git history includes older experimental outputs; use `git clone --depth 1 <repository-url>` for a smaller submission checkout without rewriting project history.
 
 See [the grading-criteria checklist](report/SUBMISSION_CHECKLIST.md) for the location of each required item and its remaining limitations.

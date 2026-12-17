@@ -148,7 +148,7 @@ At evaluation 320 the interactive arm applies a balanced preference for coverage
 
 Each formal search uses the same 640 objective evaluations. The median search time (median of transition-level medians) was 0.524 s for standard NSGA-II, 0.528 s for LLM8+NSGA-II, and 0.517 s for matched random8. Worker batches ran concurrently, so local contention can affect timing. Cached LLM generation and network delay are excluded, and no end-to-end speedup is established.
 
-A post-demo budget pilot used the same target and seeds 201–203 with 3,000 evaluations, versus their original 640-evaluation records. Median training HV changed from 0.696 to 0.864 for NSGA-II, 0.771 to 0.823 for LLM8, and 0.052 to 0.355 for greedy. Median held-out recall remained zero in these three runs for each method. These are exploratory, single-transition results, not a replacement for the 30-run study or evidence of a general ranking reversal. They show that 640 is a constrained budget and that search quality can change with more evaluations.
+After presenting the initial results, we investigated whether a larger search budget changed the outcome. We repeated one target transition with seeds 201–203 at 3,000 evaluations and compared them with their original 640-evaluation records. Median training HV changed from 0.696 to 0.864 for NSGA-II, 0.771 to 0.823 for LLM8, and 0.052 to 0.355 for greedy. Median held-out recall remained zero in these three runs for each method. These are exploratory, single-transition results, not a replacement for the 30-run study or evidence of a general ranking reversal. They show that 640 is a constrained budget and that search quality can change with more evaluations.
 
 ## 6. Interpretation and threats to validity
 
@@ -168,7 +168,7 @@ We did not establish a corresponding gain in held-out recall. All methods used t
 
 ## Reproducibility and artifacts
 
-The corrected raw data is one JSON record per method, transition and seed in `results/llm8_corrected_20261210/runs/`. Run `python -m experiments.llm8_comparison --output results/llm8_corrected_20261210 --analyze-only` to recreate tables, then `python report/build_llm8_final.py` and `python report/build_report.py`. The previous held-out results are invalid due to an index-versus-mask error, described in `report/HELDOUT_CORRECTION.md`. The live demo is separate from the statistical evidence.
+The corrected raw data consists of one JSON record per method, transition and seed. The repository contains these records in `results/llm8_corrected_20261210/raw_runs.zip`; extract them into `runs/` as described in the README. Run `python -m experiments.llm8_comparison --output results/llm8_corrected_20261210 --analyze-only` to recreate tables, then `python report/build_llm8_final.py` and `python report/build_report.py`. The previous held-out results are invalid due to an index-versus-mask error, described in `report/HELDOUT_CORRECTION.md`. The live demo is separate from the statistical evidence.
 
 ## References
 
@@ -182,6 +182,6 @@ The corrected raw data is one JSON record per method, transition and seed in `re
 
 [5] G. Fraser and A. Arcuri, "Evolutionary Generation of Whole Test Suites," 2011. https://www.st.cs.uni-saarland.de/publications/files/fraser-qsic-2011.pdf
 
-[7] G. Fraser and A. Arcuri, "The Seed is Strong: Seeding Strategies in Search-Based Software Testing," ICST, 2012. https://www.evosuite.org/wp-content/papercite-data/pdf/icst12.pdf
-
 [6] L. Broide and R. Stern, "EvoGPT: Enhancing Test Suite Robustness via LLM-Based Generation and Genetic Optimization," arXiv:2505.12424, 2025. https://arxiv.org/abs/2505.12424
+
+[7] G. Fraser and A. Arcuri, "The Seed is Strong: Seeding Strategies in Search-Based Software Testing," ICST, 2012. https://www.evosuite.org/wp-content/papercite-data/pdf/icst12.pdf
