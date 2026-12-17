@@ -140,7 +140,7 @@ python report/build_llm8_final.py
 python report/build_report.py
 ```
 
-Extraction checks existing files and refuses to overwrite a differing record. Analysis overwrites the generated CSV tables and manifest; report builders overwrite the report source, figure and PDF. The verification script checks all expected targets, seeds, evaluation counts, LLM cache metadata and selected-suite held-out calculations. The statistics verifier recomputes 54 training-front and 220 held-out tests, A12 and Holm corrections from raw records. `--legacy results/llm8_full_study` additionally compares training hypervolume against the old local records if those records exist.
+Extraction checks existing files and refuses to overwrite a differing record. Analysis overwrites the generated CSV tables and manifest. The report builders regenerate the earlier report source, figure and PDF; they overwrite the submitted final PDF, which was supplied separately. Preserve a copy of `report/VP8_Final_Report.pdf` before running the report builders. The verification script checks all expected targets, seeds, evaluation counts, LLM cache metadata and selected-suite held-out calculations. The statistics verifier recomputes 54 training-front and 220 held-out tests, A12 and Holm corrections from raw records. `--legacy results/llm8_full_study` additionally compares training hypervolume against the old local records if those records exist.
 
 To reproduce searches rather than just analysis, use a fresh folder and the exact balanced cached configuration:
 
@@ -196,7 +196,7 @@ results/llm_population_study/        13 historical LLM pools
 results/llm8_corrected_20261210/     final raw archive, CSVs, manifest, audit
 results/tuning_evidence.tar.gz       archived tuning raw logs and manifests
 data/VP8/                            dataset, feature model and provenance
-report/VP8_Final_Report.pdf          final report (8 pages)
+report/VP8_Final_Report.pdf          submitted final report (7 pages)
 report/VP8_SBSE_Corrected_Presentation.pptx  final slides (12 pages)
 tests/                               regression and workflow tests
 ```

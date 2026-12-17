@@ -29,7 +29,7 @@ that study and are not part of its reported statistical claims.
 | 2.6 Reproducibility (5) | Detailed README, environment template, pinned dependencies, committed raw-run archive, caches, scripts and verification. | Verified on Python 3.14/Windows; exact wall time is not reproducible, and live model responses vary. |
 | 2.7 Literature survey (10) | Report section 2 discusses NSGA-II, VP8, product-line testing, EvoSuite, EvoGPT and language-model evolutionary strategies. | Scope is a focused survey, not a systematic literature review; the claimed contribution is the VP8 comparative study. |
 
-The updated report is eight pages. The twelve-slide deck includes the post-demo hypervolume clarification, larger-budget pilot, coverage-plateau diagnostic and seeding reference.
+The submitted final report is seven pages. The twelve-slide deck includes the post-demo hypervolume clarification, larger-budget pilot, coverage-plateau diagnostic and seeding reference.
 The earlier
 held-out indexing error and affected outputs are explained in
 `HELDOUT_CORRECTION.md`. Re-extract the committed raw archive and run the
