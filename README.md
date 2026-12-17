@@ -2,6 +2,8 @@
 
 This repository selects a VP8 encoder test suite after a release. It compares random search, a coverage-greedy baseline, standard NSGA-II, LLM-seeded NSGA-II, a size-matched random control, and preference-guided LLM-seeded NSGA-II. Each suite is a binary choice over eligible configurations. Search maximizes historical regression detection and feature-value-pair coverage while minimizing measured execution cost.
 
+**Submission status:** Ready for submission. See `report/SUBMISSION_VALIDATION.md` for the clean-clone, raw-data, statistical, and live API checks and their scope.
+
 ## Quick start
 
 The pinned environment has been verified on **Python 3.14.2 on Windows**. The pinned versions did not install in the Python 3.10 environment tested earlier. Python 3.14 is the supported setup for the submitted environment.
@@ -40,6 +42,8 @@ OPENAI_MODEL=gpt-6-luna
 ```
 
 `gpt-6-luna` is the default if `OPENAI_MODEL` is omitted. Set `OPENAI_MODEL` or pass `--model MODEL_ID` to use another model available to the account. `OPENAI_BASE_URL` is optional for an OpenAI-compatible endpoint. The OpenAI SDK reads these environment variables; variables already set in the shell take precedence over `.env`. Account access, model availability, network access and billing depend on the API provider. Live calls can incur charges; see [OpenAI API pricing](https://platform.openai.com/pricing/). Never put a real key in `.env.example`, source code, an issue, or a committed log. `.env` is ignored by Git.
+
+The submission validation used `gpt-5.6-luna` with an account that had access to that model. This does not establish access to the default model for a different account; set `OPENAI_MODEL` to a model your provider makes available.
 
 ## 1. Translate engineer feedback before the search
 
@@ -120,6 +124,8 @@ Each output folder contains:
 | `llm_inputs/` | Validated live prompts and responses, when live mode is used. |
 
 Generated folders under `results/` are ignored by Git except the explicitly retained submission evidence. Output may contain engineer feedback or prompts; inspect before sharing. The default saved preference and live output are local and are not committed automatically.
+
+For example, after the offline quick start, inspect `results/my_cached_run/runs/` for JSON logs and `results/my_cached_run/summary_long.csv` for summaries. The final convergence chart is `report/figures/llm8_convergence.png`, and the report and presentation PDFs are in `report/`. Open these files using your normal file browser or image/PDF viewer.
 
 ## Reproduce the corrected final results
 
